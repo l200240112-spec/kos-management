@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Penghuni extends Model
 {
     use HasFactory;
+
     protected $table = 'penghuni';
 
     /**
