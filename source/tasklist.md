@@ -15,6 +15,32 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 6. Jangan menambah paket di luar yang tercantum di kontrak teknis tanpa persetujuan.
 7. Semua teks antarmuka memakai bahasa Indonesia.
 
+## 1a. Status eksekusi
+
+### Fase 0: fondasi
+
+- [x] T-001 Periksa lingkungan dan koneksi database
+- [x] T-002 Siapkan database dev dan jalankan migration bawaan
+- [x] T-003 Set `APP_NAME="Kos Management"`, `APP_LOCALE=id`, timezone `Asia/Jakarta`
+- [x] T-004 Migration `kamar`
+- [x] T-005 Migration `penghuni`
+- [x] T-006 Migration `pembayaran`
+- [x] T-007 Enum `StatusKamar` dan `StatusPembayaran`
+- [x] T-008 Model `Kamar`, `Penghuni`, `Pembayaran`
+- [x] T-009 Seeder akun admin dan hapus route register
+- [x] T-010 Login manual dengan throttle dan logout
+- [x] T-011 Halaman login sesuai desain 5.2
+
+### Fase berikutnya
+
+- [ ] Fase 1: layout dan komponen (T-012..T-019)
+- [ ] Fase 2: kamar (T-020..T-024)
+- [ ] Fase 3: penghuni (T-025..T-030)
+- [ ] Fase 4: form publik dan pembayaran (T-031..T-041)
+- [ ] Fase 5: dashboard (T-042..T-044)
+- [ ] Fase 6: pengujian (T-045..T-050)
+- [ ] Fase 7: rilis (T-051..T-053)
+
 ## 2. Prasyarat lingkungan (T-001)
 
 Periksa sebelum menulis kode. Hasil pemeriksaan di mesin ini: PHP 8.3.36, Laravel 13.44.1, `upload_max_filesize` 2G, `post_max_size` 2G. Batas unggah server bukan hambatan.
