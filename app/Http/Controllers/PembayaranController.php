@@ -97,13 +97,13 @@ class PembayaranController extends Controller
 
     public function destroy(Pembayaran $pembayaran): RedirectResponse
     {
-        DB::transaction(function () use ($pembayaran) {
-            if ($pembayaran->bukti_bayar && Storage::disk('local')->exists($pembayaran->bukti_bayar)) {
-                Storage::disk('local')->delete($pembayaran->bukti_bayar);
-            }
+        $path = $pembayaran->bukti_bayar;
 
-            $pembayaran->delete();
-        });
+        DB::transaction(fn () => $pembayaran->delete());
+
+        if ($path && Storage::disk('local')->exists($path)) {
+            Storage::disk('local')->delete($path);
+        }
 
         return redirect()
             ->route('pembayaran.index')
