@@ -33,4 +33,9 @@ class Kamar extends Model
     {
         return $this->hasMany(Pembayaran::class);
     }
+
+    public function bisaDihapus(): bool
+    {
+        return ! $this->penghuniAktif()->exists() && ! $this->pembayaran()->exists();
+    }
 }

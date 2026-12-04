@@ -77,7 +77,7 @@ class KamarController extends Controller
 
     public function destroy(Kamar $kamar): RedirectResponse
     {
-        if ($kamar->penghuniAktif()->exists() || $kamar->pembayaran()->exists()) {
+        if (! $kamar->bisaDihapus()) {
             return back()->with(
                 'error',
                 "Kamar {$kamar->no_kamar} tidak bisa dihapus karena masih punya penghuni atau riwayat pembayaran.",
