@@ -29,3 +29,66 @@ document.addEventListener('click', (event) => {
         dialog.showModal();
     }
 });
+
+document.addEventListener('change', (event) => {
+    const input = event.target.closest('input[type="file"][data-preview]');
+
+    if (!input) {
+        return;
+    }
+
+    const image = document.getElementById(input.dataset.preview);
+    const label = input.dataset.previewLabel ? document.getElementById(input.dataset.previewLabel) : null;
+    const file = input.files && input.files[0];
+
+    if (!file || !image) {
+        return;
+    }
+
+    image.src = URL.createObjectURL(file);
+    image.classList.remove('hidden');
+
+    if (label) {
+        label.textContent = file.name;
+    }
+});
+
+function saringPenghuni() {
+    const kamar = document.querySelector('[data-filter-kamar]');
+    const penghuni = document.querySelector('[data-filter-penghuni]');
+
+    if (!kamar || !penghuni) {
+        return;
+    }
+
+    const kamarId = kamar.value;
+    let terpilih = false;
+
+    [...penghuni.options].forEach((option) => {
+        if (option.value === '') {
+            option.hidden = kamarId !== '';
+            option.disabled = kamarId !== '';
+            return;
+        }
+
+        const cocok = kamarId !== '' && option.dataset.kamar === kamarId;
+        option.hidden = !cocok;
+        option.disabled = !cocok;
+
+        if (cocok && option.selected) {
+            terpilih = true;
+        }
+    });
+
+    if (!terpilih) {
+        penghuni.value = '';
+    }
+}
+
+document.addEventListener('change', (event) => {
+    if (event.target.closest('[data-filter-kamar]')) {
+        saringPenghuni();
+    }
+});
+
+saringPenghuni();
