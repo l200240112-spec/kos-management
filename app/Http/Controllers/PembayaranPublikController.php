@@ -8,7 +8,9 @@ use App\Models\Kamar;
 use App\Models\Pembayaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class PembayaranPublikController extends Controller
 {
@@ -26,15 +28,21 @@ class PembayaranPublikController extends Controller
         $kamar = Kamar::findOrFail($data['kamar_id']);
         $path = $request->file('bukti')->store('bukti-bayar/'.now()->year, 'local');
 
-        DB::transaction(function () use ($data, $kamar, $path) {
-            Pembayaran::create([
-                'kamar_id' => $kamar->id,
-                'penghuni_id' => $kamar->penghuniAktif?->id,
-                'nama_pengirim' => $data['nama'],
-                'bukti_bayar' => $path,
-                'status' => StatusPembayaran::MenungguValidasi,
-            ]);
-        });
+        try {
+            DB::transaction(function () use ($data, $kamar, $path) {
+                Pembayaran::create([
+                    'kamar_id' => $kamar->id,
+                    'penghuni_id' => $kamar->penghuniAktif?->id,
+                    'nama_pengirim' => $data['nama'],
+                    'bukti_bayar' => $path,
+                    'status' => StatusPembayaran::MenungguValidasi,
+                ]);
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($path);
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('bayar.create')
