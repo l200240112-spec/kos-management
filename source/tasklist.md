@@ -42,9 +42,16 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-018 Responsif sidebar, panel, dan tabel
 - [x] T-019 Audit aksesibilitas dasar
 
+### Fase 2: kamar
+
+- [x] T-020 `KamarController` resource dan tujuh route di grup auth
+- [x] T-021 Halaman daftar kamar dengan filter Semua, Tersedia, Terisi
+- [x] T-022 Form tambah dan ubah kamar dengan validasi bahasa Indonesia
+- [x] T-023 Hapus kamar dengan aturan FR-13
+- [x] T-024 Tampilan status kamar dengan ikon pintu dan ikon orang
+
 ### Fase berikutnya
 
-- [ ] Fase 2: kamar (T-020..T-024)
 - [ ] Fase 3: penghuni (T-025..T-030)
 - [ ] Fase 4: form publik dan pembayaran (T-031..T-041)
 - [ ] Fase 5: dashboard (T-042..T-044)
