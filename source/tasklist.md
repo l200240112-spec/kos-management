@@ -73,9 +73,14 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-040 Modal Cek Bukti dengan foto, data, dan aksi validasi
 - [x] T-041 Uji manual form publik: lengkap, tanpa foto, PDF, 3 MB, dan kamar kosong
 
+### Fase 5: dashboard
+
+- [x] T-042 `DashboardController` dan tiga kartu ringkasan
+- [x] T-043 Tiga panel dashboard dengan data nyata dan state kosong
+- [x] T-044 Aksi dashboard: tambah penghuni, cek bukti, dan tanggal Indonesia
+
 ### Fase berikutnya
 
-- [ ] Fase 5: dashboard (T-042..T-044)
 - [ ] Fase 6: pengujian (T-045..T-050)
 - [ ] Fase 7: rilis (T-051..T-053)
 
