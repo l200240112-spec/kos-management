@@ -30,6 +30,4 @@ Route::middleware('auth')->group(function () {
     Route::resource('pembayaran', PembayaranController::class)->except('show');
 });
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/bayar');
