@@ -16,3 +16,80 @@
     --border: #E8E8E5;
     --danger: #B42318;
 }
+
+@layer components {
+    .panel-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+        .panel-grid {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+        }
+    }
+
+    .tabel-responsif {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .tabel-responsif thead {
+        text-align: left;
+    }
+
+    .tabel-responsif th {
+        padding: 12px 16px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .tabel-responsif td {
+        padding: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    @media (max-width: 767px) {
+        .tabel-responsif,
+        .tabel-responsif tbody,
+        .tabel-responsif tr,
+        .tabel-responsif td {
+            display: block;
+            width: 100%;
+        }
+
+        .tabel-responsif thead {
+            display: none;
+        }
+
+        .tabel-responsif tr {
+            margin-bottom: 12px;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .tabel-responsif td {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 8px 0;
+            border-top: 0;
+            text-align: right;
+        }
+
+        .tabel-responsif td::before {
+            content: attr(data-label);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+        }
+    }
+}
