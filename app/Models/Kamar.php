@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusKamar;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['no_kamar', 'tipe', 'harga', 'status'])]
 class Kamar extends Model
 {
+    use HasFactory;
     protected $table = 'kamar';
 
     /**
