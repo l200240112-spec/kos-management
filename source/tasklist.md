@@ -79,9 +79,17 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-043 Tiga panel dashboard dengan data nyata dan state kosong
 - [x] T-044 Aksi dashboard: tambah penghuni, cek bukti, dan tanggal Indonesia
 
+### Fase 6: pengujian
+
+- [x] T-045 Factory `Kamar`, `Penghuni`, `Pembayaran` dan `RefreshDatabase`
+- [x] T-046 Test T-01 dan T-02 (form publik valid dan file tidak valid)
+- [x] T-047 Test T-03 dan T-04 (akses dashboard dan nomor kamar ganda)
+- [x] T-048 Test T-05 dan T-06 (penghuni menempati kamar dan status lunas tampil)
+- [x] T-049 Test nomor kamar dipakai ulang dengan riwayat pembayaran tetap ada
+- [x] T-050 Gerbang kualitas: pint, test, build, dan log tanpa error baru
+
 ### Fase berikutnya
 
-- [ ] Fase 6: pengujian (T-045..T-050)
 - [ ] Fase 7: rilis (T-051..T-053)
 
 ## 2. Prasyarat lingkungan (T-001)
