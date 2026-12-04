@@ -31,9 +31,19 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-010 Login manual dengan throttle dan logout
 - [x] T-011 Halaman login sesuai desain 5.2
 
+### Fase 1: layout dan komponen
+
+- [x] T-012 Token desain di `resources/css/app.css` lewat `@theme`, font Inter aktif
+- [x] T-013 `layouts/admin.blade.php` dengan sidebar 220px dan topbar tanggal Indonesia
+- [x] T-014 `layouts/public.blade.php` satu kartu maksimal 440px
+- [x] T-015 Komponen `stat-card`, `status-badge`, `list-row`, `button`
+- [x] T-016 Komponen modal Cek Bukti dengan `<dialog>` native
+- [x] T-017 Komponen `empty-state` dan perilaku memuat serta galat
+- [x] T-018 Responsif sidebar, panel, dan tabel
+- [x] T-019 Audit aksesibilitas dasar
+
 ### Fase berikutnya
 
-- [ ] Fase 1: layout dan komponen (T-012..T-019)
 - [ ] Fase 2: kamar (T-020..T-024)
 - [ ] Fase 3: penghuni (T-025..T-030)
 - [ ] Fase 4: form publik dan pembayaran (T-031..T-041)
