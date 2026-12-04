@@ -58,7 +58,7 @@
             <option value="">Pilih kamar</option>
             @foreach ($daftarKamar as $kamar)
                 <option value="{{ $kamar->id }}" @selected((string) old('kamar_id', $penghuni->kamar_id ?? '') === (string) $kamar->id)>
-                    {{ $kamar->no_kamar }} - {{ $kamar->tipe }} (Rp{{ number_format((float) $kamar->harga, 0, ',', '.') }})
+                    {{ $kamar->no_kamar }} - {{ $kamar->tipe }} (Rp{{ number_format((float) $kamar->harga, 0, ',', '.') }}){{ $isEdit && $penghuni->kamar_id === $kamar->id ? ' (kamar sekarang)' : '' }}
                 </option>
             @endforeach
         </select>
