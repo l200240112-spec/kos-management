@@ -59,9 +59,22 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-029 Hapus penghuni, kamar kembali tersedia, pembayaran tetap tersimpan
 - [x] T-030 Form penghuni dengan pilihan kamar tersedia dan kamar sekarang
 
+### Fase 4: form publik dan pembayaran
+
+- [x] T-031 Route publik `/bayar`, `PembayaranPublikController`, dan layout publik tanpa sidebar
+- [x] T-032 Halaman kirim bukti dengan pratinjau foto dan tombol selebar kartu
+- [x] T-033 Validasi form publik lewat `SimpanPembayaranPublikRequest`
+- [x] T-034 Simpan kiriman dalam transaksi, file privat per tahun, status Menunggu Validasi
+- [x] T-035 Penyajian bukti hanya lewat route admin di grup auth
+- [x] T-036 Daftar pembayaran dengan filter status dan prioritas Menunggu Validasi
+- [x] T-037 Form tambah dan ubah pembayaran dengan penghuni mengikuti kamar
+- [x] T-038 Tombol Lunas dan Belum Lunas mengisi waktu validasi
+- [x] T-039 Hapus pembayaran beserta file buktinya
+- [x] T-040 Modal Cek Bukti dengan foto, data, dan aksi validasi
+- [x] T-041 Uji manual form publik: lengkap, tanpa foto, PDF, 3 MB, dan kamar kosong
+
 ### Fase berikutnya
 
-- [ ] Fase 4: form publik dan pembayaran (T-031..T-041)
 - [ ] Fase 5: dashboard (T-042..T-044)
 - [ ] Fase 6: pengujian (T-045..T-050)
 - [ ] Fase 7: rilis (T-051..T-053)
