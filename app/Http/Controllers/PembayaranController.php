@@ -27,7 +27,7 @@ class PembayaranController extends Controller
         $daftarPembayaran = Pembayaran::query()
             ->with(['kamar', 'penghuni'])
             ->when($status !== 'semua', fn ($query) => $query->where('status', $status))
-            ->orderByRaw("CASE WHEN status = ? THEN 0 WHEN status = ? THEN 1 ELSE 2 END", [
+            ->orderByRaw('CASE WHEN status = ? THEN 0 WHEN status = ? THEN 1 ELSE 2 END', [
                 StatusPembayaran::MenungguValidasi->value,
                 StatusPembayaran::BelumLunas->value,
             ])
