@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-stat-card
                 title="Menunggu Validasi"
                 :value="$menungguValidasi"
@@ -27,6 +27,14 @@
                 caption="Siap ditempati"
                 icon='<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>'
             />
+
+            <a
+                href="{{ route('penghuni.create') }}"
+                class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-4 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[#F5BE2E] active:bg-[#E8B226]"
+            >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                Tambah Penghuni
+            </a>
         </div>
 
         <div class="panel-grid">
@@ -47,7 +55,7 @@
                                     {{ $penghuni->kamar?->no_kamar ?? '-' }}
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold text-[var(--text)]">{{ $penghuni->nama }}</p>
+                                    <a href="{{ route('penghuni.show', $penghuni) }}" class="block truncate text-sm font-semibold text-[var(--text)] hover:text-[var(--primary)] hover:underline">{{ $penghuni->nama }}</a>
                                     <p class="truncate text-xs text-[var(--muted)]">{{ $penghuni->no_hp }}</p>
                                 </div>
                             </div>
@@ -58,7 +66,16 @@
                             @endif
                         </div>
                     @empty
-                        <x-empty-state title="Belum ada penghuni" message="Penghuni yang terdaftar akan tampil di sini." />
+                        <x-empty-state
+                            title="Belum ada penghuni"
+                            message="Penghuni yang terdaftar akan tampil di sini."
+                        >
+                            <x-slot:action>
+                                <a href="{{ route('penghuni.create') }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold md:h-10">
+                                    Tambah Penghuni
+                                </a>
+                            </x-slot:action>
+                        </x-empty-state>
                     @endforelse
                 </div>
             </section>
@@ -81,13 +98,28 @@
                                 </span>
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold text-[var(--text)]">{{ $pembayaran->nama_pengirim }}</p>
-                                    <p class="truncate text-xs text-[var(--muted)]">{{ $pembayaran->created_at->translatedFormat('d M Y') }}</p>
+                                    <p class="truncate text-xs text-[var(--muted)]">
+                                        {{ $pembayaran->created_at->translatedFormat('d M Y') }}
+                                        @if ($pembayaran->nominal !== null)
+                                            &middot; Rp{{ number_format((float) $pembayaran->nominal, 0, ',', '.') }}
+                                        @endif
+                                    </p>
                                 </div>
                             </div>
-                            <span class="shrink-0 text-xs font-semibold text-[var(--muted)]">Menunggu</span>
+                            <button
+                                type="button"
+                                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-sm font-semibold text-[var(--primary)] hover:bg-[var(--bg)] md:min-h-10"
+                                data-modal-target="modal-bukti-{{ $pembayaran->id }}"
+                            >
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                Cek Bukti
+                            </button>
                         </div>
                     @empty
-                        <x-empty-state title="Belum ada pembayaran" message="Bukti pembayaran yang masuk akan muncul di sini." />
+                        <x-empty-state
+                            title="Belum ada pembayaran"
+                            message="Bukti pembayaran yang masuk akan muncul di sini."
+                        />
                     @endforelse
                 </div>
             </section>
@@ -116,10 +148,17 @@
                             <p class="shrink-0 text-sm font-semibold">Rp{{ number_format((float) $kamar->harga, 0, ',', '.') }}</p>
                         </div>
                     @empty
-                        <x-empty-state title="Belum ada kamar tersedia" message="Semua kamar sedang terisi atau belum ditambahkan." />
+                        <x-empty-state
+                            title="Belum ada kamar tersedia"
+                            message="Semua kamar sedang terisi atau belum ditambahkan."
+                        />
                     @endforelse
                 </div>
             </section>
         </div>
+
+        @foreach ($validasiPembayaran as $pembayaran)
+            <x-modal-bukti :pembayaran="$pembayaran" />
+        @endforeach
     </div>
 @endsection
