@@ -30,24 +30,94 @@
         </div>
 
         <div class="panel-grid">
-            <section class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-                <h2 class="text-base font-bold">Daftar Penghuni</h2>
-                <div class="mt-4">
-                    <x-empty-state title="Belum ada penghuni" message="Penghuni yang terdaftar akan tampil di sini." />
+            <section class="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold">Daftar Penghuni</h2>
+                        <p class="mt-1 text-xs text-[var(--muted)]">Lima penghuni terbaru beserta status pembayaran.</p>
+                    </div>
+                    <a href="{{ route('penghuni.index') }}" class="shrink-0 text-xs font-semibold text-[var(--primary)] hover:underline">Lihat semua</a>
+                </div>
+
+                <div class="mt-4 space-y-2.5">
+                    @forelse ($daftarPenghuni as $penghuni)
+                        <div class="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-3">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--primary)] text-sm font-bold text-white">
+                                    {{ $penghuni->kamar?->no_kamar ?? '-' }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-[var(--text)]">{{ $penghuni->nama }}</p>
+                                    <p class="truncate text-xs text-[var(--muted)]">{{ $penghuni->no_hp }}</p>
+                                </div>
+                            </div>
+                            @if ($penghuni->pembayaranTerbaru)
+                                <x-status-badge :status="$penghuni->pembayaranTerbaru->status" />
+                            @else
+                                <span class="shrink-0 text-xs font-medium text-[var(--muted)]">Belum ada</span>
+                            @endif
+                        </div>
+                    @empty
+                        <x-empty-state title="Belum ada penghuni" message="Penghuni yang terdaftar akan tampil di sini." />
+                    @endforelse
                 </div>
             </section>
 
-            <section class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-                <h2 class="text-base font-bold">Validasi Pembayaran</h2>
-                <div class="mt-4">
-                    <x-empty-state title="Belum ada pembayaran" message="Bukti pembayaran yang masuk akan muncul di sini." />
+            <section class="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold">Validasi Pembayaran</h2>
+                        <p class="mt-1 text-xs text-[var(--muted)]">Bukti terbaru yang menunggu pengecekan.</p>
+                    </div>
+                    <a href="{{ route('pembayaran.index') }}" class="shrink-0 text-xs font-semibold text-[var(--primary)] hover:underline">Lihat semua</a>
+                </div>
+
+                <div class="mt-4 space-y-2.5">
+                    @forelse ($validasiPembayaran as $pembayaran)
+                        <div class="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-3">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--primary)] text-sm font-bold text-white">
+                                    {{ $pembayaran->kamar?->no_kamar ?? '-' }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-[var(--text)]">{{ $pembayaran->nama_pengirim }}</p>
+                                    <p class="truncate text-xs text-[var(--muted)]">{{ $pembayaran->created_at->translatedFormat('d M Y') }}</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-xs font-semibold text-[var(--muted)]">Menunggu</span>
+                        </div>
+                    @empty
+                        <x-empty-state title="Belum ada pembayaran" message="Bukti pembayaran yang masuk akan muncul di sini." />
+                    @endforelse
                 </div>
             </section>
 
-            <section class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-                <h2 class="text-base font-bold">Kamar Tersedia</h2>
-                <div class="mt-4">
-                    <x-empty-state title="Belum ada kamar tersedia" message="Kamar yang tersedia akan tampil di sini." />
+            <section class="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold">Kamar Tersedia</h2>
+                        <p class="mt-1 text-xs text-[var(--muted)]">Kamar yang siap ditempati penghuni baru.</p>
+                    </div>
+                    <a href="{{ route('kamar.index', ['status' => 'tersedia']) }}" class="shrink-0 text-xs font-semibold text-[var(--primary)] hover:underline">Lihat semua</a>
+                </div>
+
+                <div class="mt-4 space-y-2.5">
+                    @forelse ($daftarKamarTersedia as $kamar)
+                        <div class="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-3">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--primary)] text-sm font-bold text-white">
+                                    {{ $kamar->no_kamar }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-[var(--text)]">{{ $kamar->tipe }}</p>
+                                    <p class="truncate text-xs text-[var(--muted)]">Kamar {{ $kamar->no_kamar }}</p>
+                                </div>
+                            </div>
+                            <p class="shrink-0 text-sm font-semibold">Rp{{ number_format((float) $kamar->harga, 0, ',', '.') }}</p>
+                        </div>
+                    @empty
+                        <x-empty-state title="Belum ada kamar tersedia" message="Semua kamar sedang terisi atau belum ditambahkan." />
+                    @endforelse
                 </div>
             </section>
         </div>
