@@ -61,7 +61,9 @@
                     <tbody>
                         @foreach ($daftarKamar as $kamar)
                             <tr>
-                                <td data-label="No. Kamar" class="font-semibold">{{ $kamar->no_kamar }}</td>
+                                <td data-label="No. Kamar">
+                                    <a href="{{ route('kamar.show', $kamar) }}" class="font-semibold text-[var(--primary)] hover:underline">{{ $kamar->no_kamar }}</a>
+                                </td>
                                 <td data-label="Tipe">{{ $kamar->tipe }}</td>
                                 <td data-label="Harga">Rp{{ number_format((float) $kamar->harga, 0, ',', '.') }}</td>
                                 <td data-label="Status">
