@@ -50,9 +50,17 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-023 Hapus kamar dengan aturan FR-13
 - [x] T-024 Tampilan status kamar dengan ikon pintu dan ikon orang
 
+### Fase 3: penghuni
+
+- [x] T-025 `PenghuniController` resource dan route model binding `{penghuni}`
+- [x] T-026 Daftar penghuni dengan pencarian nama, nomor HP, atau kamar
+- [x] T-027 Tambah penghuni dalam transaksi, kamar wajib tersedia dan jadi terisi
+- [x] T-028 Ubah penghuni dan pindah kamar dengan status kamar yang konsisten
+- [x] T-029 Hapus penghuni, kamar kembali tersedia, pembayaran tetap tersimpan
+- [x] T-030 Form penghuni dengan pilihan kamar tersedia dan kamar sekarang
+
 ### Fase berikutnya
 
-- [ ] Fase 3: penghuni (T-025..T-030)
 - [ ] Fase 4: form publik dan pembayaran (T-031..T-041)
 - [ ] Fase 5: dashboard (T-042..T-044)
 - [ ] Fase 6: pengujian (T-045..T-050)
