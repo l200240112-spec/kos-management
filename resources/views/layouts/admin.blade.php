@@ -91,6 +91,18 @@
 
             <!-- Page Content -->
             <main class="flex-1 p-4 sm:p-6">
+                @if (session('status'))
+                    <div class="mb-4 rounded-lg border border-[#B7E4C7] bg-[#D5F5E3] px-4 py-3 text-sm font-medium text-[#0A6B3D]" role="status">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="mb-4 rounded-lg border border-[#F5C2BE] bg-[#FDE2E1] px-4 py-3 text-sm font-medium text-[#B42318]" role="alert">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 @yield('content')
             </main>
         </div>
