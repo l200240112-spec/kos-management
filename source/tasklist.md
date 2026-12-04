@@ -88,9 +88,15 @@ Dokumen ini disusun agar setiap task bisa dikerjakan tanpa keputusan tersisa. Ko
 - [x] T-049 Test nomor kamar dipakai ulang dengan riwayat pembayaran tetap ada
 - [x] T-050 Gerbang kualitas: pint, test, build, dan log tanpa error baru
 
-### Fase berikutnya
+### Fase 7: rilis
 
-- [ ] Fase 7: rilis (T-051..T-053)
+- [x] T-051 Arahkan `/` ke `/bayar` dan rapikan `welcome.blade.php`
+- [x] T-052 README dan `.env.example` untuk setup Kos Management
+- [x] T-053 Pemeriksaan akhir 360px, 768px, 1280px, menu, logout, dan data
+
+### Status akhir
+
+- [x] Semua fase selesai (T-001..T-053)
 
 ## 2. Prasyarat lingkungan (T-001)
 
