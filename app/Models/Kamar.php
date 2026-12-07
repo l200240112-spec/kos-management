@@ -39,6 +39,14 @@ class Kamar extends Model
 
     public function bisaDihapus(): bool
     {
-        return ! $this->penghuniAktif()->exists() && ! $this->pembayaran()->exists();
+        if (method_exists($this, 'penghuniAktif') && $this->penghuniAktif()->exists()) {
+            return false;
+        }
+
+        if (method_exists($this, 'pembayaran') && $this->pembayaran()->exists()) {
+            return false;
+        }
+
+        return true;
     }
 }
