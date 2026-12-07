@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Kamar;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AksesDanKamarTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_pengunjung_dashboard_diarahkan_ke_login(): void
     {
         $response = $this->get('/dashboard');
