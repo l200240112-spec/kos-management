@@ -54,8 +54,6 @@ class KamarController extends Controller
 
     public function show(Kamar $kamar): View
     {
-        $kamar->load(['penghuniAktif', 'pembayaran']);
-
         return view('kamar.show', compact('kamar'));
     }
 
