@@ -23,15 +23,11 @@
                     <dt class="text-xs font-semibold text-[var(--muted)]">Harga per Bulan</dt>
                     <dd class="mt-1 text-sm">Rp{{ number_format((float) $kamar->harga, 0, ',', '.') }}</dd>
                 </div>
-                <div>
-                    <dt class="text-xs font-semibold text-[var(--muted)]">Penghuni Aktif</dt>
-                    <dd class="mt-1 text-sm">{{ $kamar->penghuniAktif?->nama ?? 'Belum ada' }}</dd>
-                </div>
-                <div>
-                    <dt class="text-xs font-semibold text-[var(--muted)]">Riwayat Pembayaran</dt>
-                    <dd class="mt-1 text-sm">{{ $kamar->pembayaran->count() }} pembayaran</dd>
-                </div>
             </dl>
+
+            <p class="mt-6 border-t border-[var(--border)] pt-5 text-xs text-[var(--muted)]">
+                Data penghuni dan riwayat pembayaran tampil setelah modul rekan tim tersedia.
+            </p>
 
             <div class="mt-6 flex flex-wrap gap-3 border-t border-[var(--border)] pt-5">
                 <a href="{{ route('kamar.edit', $kamar) }}" class="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--text)] md:h-10">

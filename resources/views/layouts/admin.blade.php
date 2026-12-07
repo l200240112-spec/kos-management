@@ -34,38 +34,41 @@
 
     <div class="flex min-h-screen flex-col md:flex-row">
         <!-- Sidebar -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[220px] -translate-x-full transform flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-transform duration-200 ease-in-out md:translate-x-0">
-            <div class="flex h-16 items-center border-b border-[var(--border)] px-6">
-                <span class="text-sm font-bold tracking-wide text-[var(--primary)]">Kos Management</span>
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[220px] -translate-x-full transform flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-transform duration-200 ease-in-out md:w-[72px] md:translate-x-0 xl:w-[220px]">
+            <div class="flex h-16 items-center border-b border-[var(--border)] px-6 md:justify-center md:px-0 xl:justify-start xl:px-6">
+                <span class="text-sm font-bold tracking-wide text-[var(--primary)] md:hidden xl:inline">Kos Management</span>
+                <span class="hidden text-lg font-bold text-[var(--primary)] md:inline xl:hidden" aria-hidden="true">K</span>
             </div>
 
-            <nav class="flex-1 space-y-1.5 px-4 py-6" aria-label="Menu utama">
+            <nav class="flex-1 space-y-1.5 px-4 py-6 md:px-2 xl:px-4" aria-label="Menu utama">
                 @foreach ($menus as $menu)
                     @if (Route::has($menu['route']))
                         <a
                             href="{{ route($menu['route']) }}"
-                            class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors {{ request()->routeIs($menu['route']) ? 'bg-[var(--accent)] font-bold text-[var(--text)]' : 'text-[var(--text)] hover:bg-[var(--bg)]' }}"
+                            title="{{ $menu['label'] }}"
+                            aria-label="{{ $menu['label'] }}"
+                            class="flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-semibold transition-colors md:justify-center md:px-0 xl:justify-start xl:px-3 {{ request()->routeIs($menu['route']) ? 'bg-[var(--accent)] font-bold text-[var(--text)]' : 'text-[var(--text)] hover:bg-[var(--bg)]' }}"
                             @if (request()->routeIs($menu['route'])) aria-current="page" @endif
                         >
                             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $menu['icon'] !!}</svg>
-                            {{ $menu['label'] }}
+                            <span class="md:hidden xl:inline">{{ $menu['label'] }}</span>
                         </a>
                     @else
-                        <span class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--muted)]" aria-disabled="true">
+                        <span class="flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-semibold text-[var(--muted)] md:justify-center md:px-0 xl:justify-start xl:px-3" title="{{ $menu['label'] }}" aria-disabled="true">
                             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $menu['icon'] !!}</svg>
-                            {{ $menu['label'] }}
-                            <span class="ml-auto rounded-[6px] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)]">Segera</span>
+                            <span class="md:hidden xl:inline">{{ $menu['label'] }}</span>
+                            <span class="ml-auto rounded-[var(--radius-label)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)] md:hidden xl:inline">Segera</span>
                         </span>
                     @endif
                 @endforeach
             </nav>
 
-            <div class="border-t border-[var(--border)] p-4">
+            <div class="border-t border-[var(--border)] p-4 md:px-2 xl:p-4">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--danger)] transition-colors hover:bg-[#FDE2E1]/50">
+                    <button type="submit" title="Logout" aria-label="Logout" class="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-semibold text-[var(--danger)] transition-colors hover:bg-[#FDE2E1]/50 md:justify-center md:px-0 xl:justify-start xl:px-3">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-                        Logout
+                        <span class="md:hidden xl:inline">Logout</span>
                     </button>
                 </form>
             </div>
@@ -75,11 +78,11 @@
         <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/50 md:hidden" onclick="toggleSidebar()" aria-hidden="true"></div>
 
         <!-- Main Content Area -->
-        <div class="flex min-h-screen flex-1 flex-col md:ml-[220px]">
+        <div class="flex min-h-screen flex-1 flex-col md:ml-[72px] xl:ml-[220px]">
             <!-- Topbar -->
             <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6">
                 <div class="flex min-w-0 items-center gap-2">
-                    <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--bg)] md:hidden" onclick="toggleSidebar()" aria-label="Buka menu">
+                    <button type="button" class="flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-[var(--muted)] hover:bg-[var(--bg)] md:hidden" onclick="toggleSidebar()" aria-label="Buka menu">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                     </button>
                     <h1 class="truncate text-base font-bold text-[var(--text)] md:text-xl">@yield('header', 'Dashboard')</h1>
@@ -92,13 +95,13 @@
             <!-- Page Content -->
             <main class="flex-1 p-4 sm:p-6">
                 @if (session('status'))
-                    <div class="mb-4 rounded-lg border border-[#B7E4C7] bg-[#D5F5E3] px-4 py-3 text-sm font-medium text-[#0A6B3D]" role="status">
+                    <div class="mb-4 rounded-[var(--radius-control)] border border-[#B7E4C7] bg-[#D5F5E3] px-4 py-3 text-sm font-medium text-[#0A6B3D]" role="status">
                         {{ session('status') }}
                     </div>
                 @endif
 
                 @if (session('error'))
-                    <div class="mb-4 rounded-lg border border-[#F5C2BE] bg-[#FDE2E1] px-4 py-3 text-sm font-medium text-[#B42318]" role="alert">
+                    <div class="mb-4 rounded-[var(--radius-control)] border border-[#F5C2BE] bg-[#FDE2E1] px-4 py-3 text-sm font-medium text-[#B42318]" role="alert">
                         {{ session('error') }}
                     </div>
                 @endif
