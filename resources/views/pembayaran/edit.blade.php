@@ -4,12 +4,12 @@
 @section('header', 'Ubah Pembayaran')
 
 @section('content')
-    <div class="max-w-xl">
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-            <h2 class="text-base font-bold">Ubah Pembayaran {{ $pembayaran->nama_pengirim }}</h2>
-            <p class="mt-1 mb-6 text-sm text-[var(--muted)]">Biarkan unggahan bukti kosong bila tidak ingin menggantinya.</p>
-
-            @include('pembayaran._form')
+    <div class="mx-auto max-w-2xl rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <div class="mb-5">
+            <h2 class="text-base font-bold">Ubah Data Pembayaran</h2>
+            <p class="mt-1 text-sm text-[var(--muted)]">Berkas bukti boleh diganti atau dibiarkan tetap.</p>
         </div>
+
+        @include('pembayaran._form')
     </div>
 @endsection

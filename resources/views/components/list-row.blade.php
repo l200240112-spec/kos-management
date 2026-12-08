@@ -1,10 +1,6 @@
-@props(['avatar', 'title', 'description' => null, 'stackedTrailing' => false])
+@props(['avatar', 'title', 'description' => null])
 
-<div @class([
-    'flex gap-3 rounded-[var(--radius-control)] border border-[var(--border)] p-3',
-    'items-center justify-between' => ! $stackedTrailing,
-    'flex-col items-stretch' => $stackedTrailing,
-])>
+<div class="flex items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border)] p-3">
     <div class="flex min-w-0 items-center gap-3">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-avatar)] bg-[var(--primary)] text-sm font-bold text-white">
             {{ $avatar }}
@@ -18,9 +14,6 @@
     </div>
 
     @isset($trailing)
-        <div @class([
-            'shrink-0',
-            'pl-[52px]' => $stackedTrailing,
-        ])>{{ $trailing }}</div>
+        <div class="shrink-0">{{ $trailing }}</div>
     @endisset
 </div>

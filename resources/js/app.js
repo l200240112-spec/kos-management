@@ -1,16 +1,162 @@
-document.addEventListener('submit', (event) => {
+document.addEventListener('submit', function (event) {
+    if (event.defaultPrevented) {
+        return;
+    }
+
     const form = event.target;
 
-    if (!(form instanceof HTMLFormElement)) {
+    form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+        button.disabled = true;
+
+        if (button.dataset.loadingText) {
+            button.textContent = button.dataset.loadingText;
+        }
+    });
+});
+
+let modalTrigger = null;
+
+function openModal(id, trigger) {
+    const modal = document.getElementById(id);
+
+    if (!modal) {
         return;
     }
 
-    const button = form.querySelector('button[type="submit"][data-loading-text]');
+    modalTrigger = trigger;
 
-    if (!button || button.disabled) {
+    const image = modal.querySelector('[data-modal-image]');
+    const form = modal.querySelector('[data-modal-form]');
+
+    if (image) {
+        image.src = trigger.dataset.bukti || '';
+    }
+
+    if (form) {
+        form.action = trigger.dataset.action || '';
+    }
+
+    const fields = {
+        '[data-modal-nama]': trigger.dataset.nama,
+        '[data-modal-kamar]': trigger.dataset.kamar,
+        '[data-modal-periode]': trigger.dataset.periode,
+        '[data-modal-nominal]': trigger.dataset.nominal,
+    };
+
+    Object.entries(fields).forEach(function ([selector, value]) {
+        const target = modal.querySelector(selector);
+
+        if (target) {
+            target.textContent = value || '';
+        }
+    });
+
+    modal.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+
+    const focusTarget = modal.querySelector('[data-modal-close]');
+
+    if (focusTarget) {
+        focusTarget.focus();
+    }
+}
+
+function closeModal(modal) {
+    modal.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+
+    if (modalTrigger) {
+        modalTrigger.focus();
+        modalTrigger = null;
+    }
+}
+
+document.addEventListener('click', function (event) {
+    const opener = event.target.closest('[data-modal-open]');
+
+    if (opener) {
+        event.preventDefault();
+        openModal(opener.dataset.modalOpen, opener);
+
         return;
     }
 
-    button.disabled = true;
-    button.textContent = button.dataset.loadingText;
+    const closer = event.target.closest('[data-modal-close]');
+
+    if (closer) {
+        const modal = closer.closest('[data-modal]');
+
+        if (modal) {
+            closeModal(modal);
+        }
+    }
+});
+
+document.addEventListener('keydown', function (event) {
+    const modal = document.querySelector('[data-modal]:not(.hidden)');
+
+    if (!modal) {
+        return;
+    }
+
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal(modal);
+
+        return;
+    }
+
+    if (event.key !== 'Tab') {
+        return;
+    }
+
+    const focusable = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'));
+
+    if (focusable.length === 0) {
+        return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
+});
+
+document.addEventListener('change', function (event) {
+    const input = event.target;
+
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file') {
+        return;
+    }
+
+    const targetId = input.dataset.previewTarget;
+    const preview = targetId ? document.getElementById(targetId) : null;
+
+    if (!preview) {
+        return;
+    }
+
+    const file = input.files && input.files[0];
+
+    if (!file || !file.type.startsWith('image/')) {
+        preview.removeAttribute('src');
+        preview.classList.add('hidden');
+
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (loadEvent) {
+        preview.src = loadEvent.target.result;
+        preview.classList.remove('hidden');
+    };
+
+    reader.readAsDataURL(file);
 });
