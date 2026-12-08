@@ -1,8 +1,9 @@
 @props(['status'])
 
 @php
-    if (! $status instanceof \App\Enums\StatusKamar) {
-        $status = \App\Enums\StatusKamar::tryFrom((string) $status);
+    if (! $status instanceof \App\Enums\StatusKamar && ! $status instanceof \App\Enums\StatusPembayaran) {
+        $status = \App\Enums\StatusKamar::tryFrom((string) $status)
+            ?? \App\Enums\StatusPembayaran::tryFrom((string) $status);
     }
 
     $warna = $status?->warna() ?? ['bg' => '#EEF2F6', 'text' => '#475569'];
@@ -11,7 +12,7 @@
 @endphp
 
 <span
-    class="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-semibold"
+    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2.5 py-1 text-xs font-semibold"
     style="background-color: {{ $warna['bg'] }}; color: {{ $warna['text'] }};"
 >
     @if ($icon)

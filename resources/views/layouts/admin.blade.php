@@ -87,7 +87,7 @@
                     </button>
                     <h1 class="truncate text-base font-bold text-[var(--text)] md:text-xl">@yield('header', 'Dashboard')</h1>
                 </div>
-                <div class="shrink-0 text-xs font-medium text-[var(--muted)] sm:text-sm">
+                <div class="hidden shrink-0 text-xs font-medium text-[var(--muted)] sm:block sm:text-sm">
                     {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
                 </div>
             </header>
