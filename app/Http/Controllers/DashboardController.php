@@ -14,11 +14,29 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        $cari = trim((string) $request->query('cari', ''));
+        $pencarian = trim((string) $request->query('q', ''));
 
-        $kamarTersedia = Kamar::where('status', StatusKamar::Tersedia)->count();
-        $totalPenghuni = Penghuni::count();
         $menungguValidasi = Pembayaran::where('status', StatusPembayaran::MenungguValidasi)->count();
+        $totalPenghuni = Penghuni::count();
+        $kamarTersedia = Kamar::where('status', StatusKamar::Tersedia)->count();
+
+        $daftarPenghuni = Penghuni::query()
+            ->with(['kamar', 'pembayaranTerakhir'])
+            ->when($pencarian !== '', function ($query) use ($pencarian) {
+                $query->where(function ($query) use ($pencarian) {
+                    $query->where('nama', 'like', "%{$pencarian}%")
+                        ->orWhereHas('kamar', fn ($kamar) => $kamar->where('no_kamar', 'like', "%{$pencarian}%"));
+                });
+            })
+            ->orderBy('nama')
+            ->get();
+
+        $validasiPembayaran = Pembayaran::query()
+            ->with('kamar')
+            ->where('status', StatusPembayaran::MenungguValidasi)
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
 
         $daftarKamarTersedia = Kamar::query()
             ->where('status', StatusKamar::Tersedia)
@@ -26,41 +44,21 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        $daftarPenghuni = Penghuni::query()
-            ->with(['kamar', 'pembayaranTerakhir'])
-            ->when($cari !== '', function ($query) use ($cari) {
-                $query->where(function ($sub) use ($cari) {
-                    $sub->where('nama', 'like', "%{$cari}%")
-                        ->orWhere('no_hp', 'like', "%{$cari}%")
-                        ->orWhereHas('kamar', fn ($kamar) => $kamar->where('no_kamar', 'like', "%{$cari}%"));
-                });
-            })
-            ->orderBy('nama')
-            ->limit(5)
-            ->get();
-
-        $validasiPembayaran = Pembayaran::query()
-            ->with('kamar')
-            ->where('status', StatusPembayaran::MenungguValidasi)
-            ->latest('id')
-            ->limit(5)
-            ->get();
-
         $penghuniBelumLunas = Penghuni::query()
             ->with(['kamar', 'pembayaranTerakhir'])
-            ->whereDoesntHave('pembayaranTerakhir', fn ($query) => $query->where('status', StatusPembayaran::Lunas))
             ->orderBy('nama')
-            ->limit(5)
-            ->get();
+            ->get()
+            ->filter(fn (Penghuni $penghuni) => $penghuni->statusPembayaran === StatusPembayaran::BelumLunas)
+            ->values();
 
         return view('dashboard', compact(
-            'cari',
-            'kamarTersedia',
-            'totalPenghuni',
+            'pencarian',
             'menungguValidasi',
-            'daftarKamarTersedia',
+            'totalPenghuni',
+            'kamarTersedia',
             'daftarPenghuni',
             'validasiPembayaran',
+            'daftarKamarTersedia',
             'penghuniBelumLunas',
         ));
     }
