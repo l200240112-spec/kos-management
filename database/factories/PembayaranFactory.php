@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PembayaranFactory extends Factory
 {
-    protected $model = Pembayaran::class;
-
     public function definition(): array
     {
         return [
@@ -23,8 +21,16 @@ class PembayaranFactory extends Factory
             'bukti_bayar' => 'bukti-bayar/'.fake()->uuid().'.jpg',
             'status' => StatusPembayaran::MenungguValidasi,
             'nominal' => fake()->numberBetween(500000, 1500000),
-            'periode' => now()->translatedFormat('F Y'),
+            'periode' => now()->locale('id')->translatedFormat('F Y'),
             'divalidasi_pada' => null,
         ];
+    }
+
+    public function lunas(): static
+    {
+        return $this->state(fn () => [
+            'status' => StatusPembayaran::Lunas,
+            'divalidasi_pada' => now(),
+        ]);
     }
 }
