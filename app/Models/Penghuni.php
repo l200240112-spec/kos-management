@@ -46,7 +46,7 @@ class Penghuni extends Model
     protected function statusPembayaran(): Attribute
     {
         return Attribute::get(
-            fn () => $this->pembayaranTerakhir?->status ?? StatusPembayaran::BelumLunas,
+            fn (): StatusPembayaran => $this->pembayaranTerakhir?->status ?? StatusPembayaran::BelumLunas,
         );
     }
 }
