@@ -7,10 +7,13 @@ use App\Models\Kamar;
 use App\Models\Pembayaran;
 use App\Models\Penghuni;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class KamarDipakaiUlangTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_nomor_kamar_bisa_dipakai_ulang_dan_riwayat_pembayaran_tetap_ada(): void
     {
         $admin = User::factory()->create();

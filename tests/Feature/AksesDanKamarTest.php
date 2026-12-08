@@ -10,6 +10,7 @@ use Tests\TestCase;
 class AksesDanKamarTest extends TestCase
 {
     use RefreshDatabase;
+
     public function test_pengunjung_dashboard_diarahkan_ke_login(): void
     {
         $response = $this->get('/dashboard');
