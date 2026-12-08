@@ -27,15 +27,15 @@ class Kamar extends Model
         ];
     }
 
-    // public function penghuniAktif(): HasOne
-    // {
-    //     return $this->hasOne(Penghuni::class)->latestOfMany();
-    // }
+    public function penghuniAktif(): HasOne
+    {
+        return $this->hasOne(Penghuni::class)->latestOfMany();
+    }
 
-    // public function pembayaran(): HasMany
-    // {
-    //     return $this->hasMany(Pembayaran::class);
-    // }
+    public function pembayaran(): HasMany
+    {
+        return $this->hasMany(Pembayaran::class);
+    }
 
     public function bisaDihapus(): bool
     {
