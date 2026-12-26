@@ -10,6 +10,7 @@ use App\Models\Penghuni;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -76,21 +77,27 @@ class SrsAcceptanceTest extends TestCase
         $this->get(route('pembayaran.index'))->assertRedirect(route('login'));
     }
 
-    public function test_t04_nomor_kamar_ganda_ditolak(): void
+    public function test_t04_kamar_hanya_bisa_diubah_tidak_bisa_ditambah_atau_dihapus(): void
     {
         $admin = User::factory()->create();
-        Kamar::factory()->create(['no_kamar' => 'A1']);
+        $kamar = Kamar::factory()->create([
+            'no_kamar' => 'A1',
+            'tipe' => 'A',
+            'harga' => 600000,
+        ]);
+
+        $this->assertFalse(Route::has('kamar.create'));
+        $this->assertFalse(Route::has('kamar.store'));
+        $this->assertFalse(Route::has('kamar.destroy'));
 
         $this->actingAs($admin)
-            ->from(route('kamar.create'))
-            ->post(route('kamar.store'), [
-                'no_kamar' => 'A1',
-                'tipe' => 'Standar',
-                'harga' => 750000,
+            ->put(route('kamar.update', $kamar), [
+                'tipe' => 'A',
+                'harga' => 700000,
             ])
-            ->assertRedirect(route('kamar.create'))
-            ->assertSessionHasErrors(['no_kamar' => 'Nomor kamar sudah dipakai.']);
+            ->assertRedirect(route('kamar.index'));
 
+        $this->assertSame('700000.00', $kamar->fresh()->harga);
         $this->assertSame(1, Kamar::count());
     }
 

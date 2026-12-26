@@ -28,7 +28,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::resource('kamar', KamarController::class);
+    Route::resource('kamar', KamarController::class)->only(['index', 'show', 'edit', 'update']);
     Route::resource('penghuni', PenghuniController::class);
 
     Route::patch('/pembayaran/{pembayaran}/status', [PembayaranController::class, 'status'])->name('pembayaran.status');
