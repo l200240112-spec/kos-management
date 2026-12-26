@@ -15,7 +15,7 @@ class BayarController extends Controller
     public function create(): View
     {
         return view('bayar.create', [
-            'daftarKamar' => Kamar::query()->orderBy('no_kamar')->get(),
+            'daftarKamar' => Kamar::query()->urutNoKamar()->get(),
         ]);
     }
 

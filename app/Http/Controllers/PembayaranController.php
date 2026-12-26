@@ -49,7 +49,7 @@ class PembayaranController extends Controller
 
     public function create(): View
     {
-        $daftarKamar = Kamar::query()->orderBy('no_kamar')->get();
+        $daftarKamar = Kamar::query()->urutNoKamar()->get();
 
         return view('pembayaran.create', compact('daftarKamar'));
     }
@@ -77,7 +77,7 @@ class PembayaranController extends Controller
 
     public function edit(Pembayaran $pembayaran): View
     {
-        $daftarKamar = Kamar::query()->orderBy('no_kamar')->get();
+        $daftarKamar = Kamar::query()->urutNoKamar()->get();
 
         return view('pembayaran.edit', compact('pembayaran', 'daftarKamar'));
     }

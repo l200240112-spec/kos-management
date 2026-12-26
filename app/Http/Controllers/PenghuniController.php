@@ -37,7 +37,7 @@ class PenghuniController extends Controller
     {
         $daftarKamar = Kamar::query()
             ->where('status', StatusKamar::Tersedia)
-            ->orderBy('no_kamar')
+            ->urutNoKamar()
             ->get();
 
         return view('penghuni.create', compact('daftarKamar'));
@@ -83,7 +83,7 @@ class PenghuniController extends Controller
                 $query->where('status', StatusKamar::Tersedia)
                     ->orWhere('id', $penghuni->kamar_id);
             })
-            ->orderBy('no_kamar')
+            ->urutNoKamar()
             ->get();
 
         return view('penghuni.edit', compact('penghuni', 'daftarKamar'));

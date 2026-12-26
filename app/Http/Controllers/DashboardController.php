@@ -40,7 +40,7 @@ class DashboardController extends Controller
 
         $daftarKamarTersedia = Kamar::query()
             ->where('status', StatusKamar::Tersedia)
-            ->orderBy('no_kamar')
+            ->urutNoKamar()
             ->limit(5)
             ->get();
 

@@ -13,7 +13,7 @@ class PembayaranPublikController extends Controller
 {
     public function create(): View
     {
-        $daftarKamar = Kamar::query()->orderBy('no_kamar')->get();
+        $daftarKamar = Kamar::query()->urutNoKamar()->get();
 
         return view('public.bayar', compact('daftarKamar'));
     }
