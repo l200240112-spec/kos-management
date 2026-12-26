@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusKamar;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,16 +38,14 @@ class Kamar extends Model
         return $this->hasMany(Pembayaran::class);
     }
 
-    public function bisaDihapus(): bool
+    /**
+     * Urutkan kamar berdasarkan huruf tipe lalu angka (A1, A2, ..., A9, A10, B1, ...).
+     */
+    public function scopeUrutNoKamar(Builder $query): void
     {
-        if (method_exists($this, 'penghuniAktif') && $this->penghuniAktif()->exists()) {
-            return false;
-        }
-
-        if (method_exists($this, 'pembayaran') && $this->pembayaran()->exists()) {
-            return false;
-        }
-
-        return true;
+        $query
+            ->orderByRaw('SUBSTR(no_kamar, 1, 1)')
+            ->orderByRaw('CAST(SUBSTR(no_kamar, 2) AS UNSIGNED)')
+            ->orderBy('no_kamar');
     }
 }
