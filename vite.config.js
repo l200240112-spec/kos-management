@@ -10,6 +10,11 @@ export default defineConfig({
             refresh: true,
             fonts: [
                 bunny('Inter', {
+                    alias: 'inter',
+                    weights: [400, 500, 600, 700],
+                }),
+                bunny('JetBrains Mono', {
+                    alias: 'jetbrains-mono',
                     weights: [400, 500, 600, 700],
                 }),
             ],

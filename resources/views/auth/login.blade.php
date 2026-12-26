@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk Admin | {{ config('app.name') }}</title>
+    @fonts(['jetbrains-mono'])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F2F1ED] font-sans text-[#141414] antialiased">
+<body class="min-h-screen bg-[#F2F1ED] font-app text-[#141414] antialiased">
     <main class="flex min-h-screen items-center justify-center px-4 py-10">
         <div class="w-full max-w-[400px] rounded-xl border border-[#E8E8E5] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-8">
             <div class="mb-8">

@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') | {{ config('app.name') }}</title>
+    @fonts(['jetbrains-mono'])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[var(--bg)] font-sans text-[var(--text)] antialiased">
+<body class="min-h-screen bg-[var(--bg)] font-app text-[var(--text)] antialiased">
     @php
         $menus = [
             [
