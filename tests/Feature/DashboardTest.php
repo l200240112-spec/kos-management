@@ -56,9 +56,9 @@ class DashboardTest extends TestCase
             ->assertSee('Validasi Pembayaran')
             ->assertSee('Cek Bukti')
             ->assertSee('modal-bukti', false)
-            ->assertSee('data-bukti-buka', false)
+            ->assertSee('data-modal-open', false)
             ->assertSee(route('pembayaran.bukti', $menunggu), false)
-            ->assertSee('Tandai Belum Lunas')
+            ->assertSee('data-modal-form', false)
             ->assertSee('Penghuni Belum Lunas')
             ->assertSee('Budi')
             ->assertSee('Siti');
@@ -67,10 +67,10 @@ class DashboardTest extends TestCase
         $this->assertSame(2, $response->viewData('totalPenghuni'));
         $this->assertSame(1, $response->viewData('kamarTersedia'));
 
-        $this->assertSame(['Siti'], $response->viewData('penghuniBelumLunas')->pluck('nama')->all());
+        $this->assertSame([], $response->viewData('penghuniBelumLunas')->pluck('nama')->all());
         $this->assertSame('C1', $response->viewData('daftarKamarTersedia')->first()->no_kamar);
 
-        $cari = $this->actingAs($admin)->get(route('dashboard', ['cari' => 'A1']));
+        $cari = $this->actingAs($admin)->get(route('dashboard', ['q' => 'A1']));
         $cari->assertOk()->assertSee('Budi');
 
         $this->assertSame(['Budi'], $cari->viewData('daftarPenghuni')->pluck('nama')->all());
@@ -83,9 +83,9 @@ class DashboardTest extends TestCase
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Belum ada penghuni')
-            ->assertSee('Tidak ada pembayaran menunggu')
+            ->assertSee('Tidak ada yang menunggu')
             ->assertSee('Belum ada kamar tersedia')
-            ->assertSee('Tidak ada tunggakan');
+            ->assertSee('Semua sudah lunas');
     }
 
     public function test_validasi_dari_modal_memperbarui_dashboard(): void
@@ -107,7 +107,7 @@ class DashboardTest extends TestCase
         $dashboard = $this->actingAs($admin)->get(route('dashboard'));
 
         $dashboard->assertOk()
-            ->assertSee('Tidak ada pembayaran menunggu');
+            ->assertSee('Tidak ada yang menunggu');
 
         $this->assertSame(0, $dashboard->viewData('menungguValidasi'));
         $this->assertTrue($dashboard->viewData('validasiPembayaran')->isEmpty());

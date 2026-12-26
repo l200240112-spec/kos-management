@@ -34,7 +34,7 @@ class SrsAcceptanceTest extends TestCase
         Kamar::factory()->create(['no_kamar' => 'A1', 'harga' => 750000]);
 
         $this->post(route('bayar.store'), [
-            'nama' => 'Budi',
+            'nama_pengirim' => 'Budi',
             'kamar_id' => 1,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('bukti.png', $this->pngBytes()),
         ])->assertRedirect(route('bayar.create'));
@@ -57,10 +57,10 @@ class SrsAcceptanceTest extends TestCase
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [])
             ->assertRedirect(route('bayar.create'))
-            ->assertSessionHasErrors(['nama', 'kamar_id', 'bukti_bayar']);
+            ->assertSessionHasErrors(['nama_pengirim', 'kamar_id', 'bukti_bayar']);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [
-            'nama' => 'Budi',
+            'nama_pengirim' => 'Budi',
             'kamar_id' => 1,
             'bukti_bayar' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
         ])->assertSessionHasErrors(['bukti_bayar']);

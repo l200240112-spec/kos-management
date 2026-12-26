@@ -37,7 +37,7 @@ class PembayaranTest extends TestCase
             ->assertSee('A1');
 
         $response = $this->post(route('bayar.store'), [
-            'nama' => 'Budi',
+            'nama_pengirim' => 'Budi',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('bukti.png', $this->pngBytes()),
         ]);
@@ -60,7 +60,7 @@ class PembayaranTest extends TestCase
         $kamar = Kamar::factory()->create(['no_kamar' => 'B1']);
 
         $this->post(route('bayar.store'), [
-            'nama' => 'Tamu',
+            'nama_pengirim' => 'Tamu',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('bukti.png', $this->pngBytes()),
         ])->assertRedirect(route('bayar.create'));
@@ -75,22 +75,22 @@ class PembayaranTest extends TestCase
         $this->from(route('bayar.create'))->post(route('bayar.store'), [])
             ->assertRedirect(route('bayar.create'))
             ->assertSessionHasErrors([
-                'nama' => 'Nama wajib diisi.',
+                'nama_pengirim' => 'Nama wajib diisi.',
                 'kamar_id' => 'Nomor kamar wajib dipilih.',
                 'bukti_bayar' => 'Foto bukti pembayaran wajib diunggah.',
             ]);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [
-            'nama' => 'Budi',
+            'nama_pengirim' => 'Budi',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
-        ])->assertSessionHasErrors(['bukti_bayar' => 'Bukti pembayaran harus berformat JPG atau PNG.']);
+        ])->assertSessionHasErrors(['bukti_bayar' => 'Foto harus berformat JPG atau PNG.']);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [
-            'nama' => 'Budi',
+            'nama_pengirim' => 'Budi',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('besar.png', $this->pngBytes().str_repeat('0', 3 * 1024 * 1024)),
-        ])->assertSessionHasErrors(['bukti_bayar' => 'Ukuran bukti pembayaran maksimal 2 MB.']);
+        ])->assertSessionHasErrors(['bukti_bayar' => 'Ukuran foto maksimal 2 MB.']);
 
         $this->assertSame(0, Pembayaran::count());
     }
@@ -138,10 +138,10 @@ class PembayaranTest extends TestCase
         $filter = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'lunas']));
         $this->assertSame([$lunas->id], $filter->viewData('daftarPembayaran')->pluck('id')->all());
 
-        $cari = $this->actingAs($admin)->get(route('pembayaran.index', ['cari' => 'B1']));
+        $cari = $this->actingAs($admin)->get(route('pembayaran.index', ['q' => 'B1']));
         $this->assertSame([$menunggu->id], $cari->viewData('daftarPembayaran')->pluck('id')->all());
 
-        $gabung = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'lunas', 'cari' => 'B1']));
+        $gabung = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'lunas', 'q' => 'B1']));
         $this->assertSame([], $gabung->viewData('daftarPembayaran')->pluck('id')->all());
     }
 
@@ -217,7 +217,7 @@ class PembayaranTest extends TestCase
             'nominal' => 800000,
             'periode' => 'Januari 2027',
             'bukti_bayar' => UploadedFile::fake()->createWithContent('baru.png', $this->pngBytes()),
-        ])->assertRedirect(route('pembayaran.index'));
+        ])->assertRedirect(route('pembayaran.show', $pembayaran));
 
         $pembayaran->refresh();
         $pathBaru = $pembayaran->bukti_bayar;
@@ -230,7 +230,7 @@ class PembayaranTest extends TestCase
             'nama_pengirim' => 'Budi Tanpa Ganti',
             'nominal' => 800000,
             'periode' => 'Januari 2027',
-        ])->assertRedirect(route('pembayaran.index'));
+        ])->assertRedirect(route('pembayaran.show', $pembayaran));
 
         $this->assertSame($pathBaru, $pembayaran->fresh()->bukti_bayar);
 

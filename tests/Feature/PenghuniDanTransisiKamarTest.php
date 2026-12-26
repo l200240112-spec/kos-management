@@ -55,7 +55,7 @@ class PenghuniDanTransisiKamarTest extends TestCase
                 'kamar_id' => $kamar->id,
             ])
             ->assertRedirect(route('penghuni.create'))
-            ->assertSessionHasErrors(['kamar_id' => 'Kamar ini sudah dihuni.']);
+            ->assertSessionHasErrors(['kamar_id' => 'Kamar ini sudah dihuni penghuni lain.']);
 
         $this->assertSame(1, Penghuni::where('kamar_id', $kamar->id)->count());
         $this->assertSame(StatusKamar::Terisi, $kamar->fresh()->status);
@@ -140,7 +140,7 @@ class PenghuniDanTransisiKamarTest extends TestCase
             ->assertSessionHasErrors([
                 'nama' => 'Nama penghuni wajib diisi.',
                 'no_hp' => 'Nomor HP wajib diisi.',
-                'kamar_id' => 'Kamar wajib dipilih.',
+                'kamar_id' => 'Nomor kamar wajib dipilih.',
             ]);
 
         $kamar = Kamar::factory()->create();
