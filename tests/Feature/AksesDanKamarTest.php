@@ -33,14 +33,14 @@ class AksesDanKamarTest extends TestCase
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->create([
             'no_kamar' => 'A1',
-            'tipe' => 'A',
+            'tipe' => 'Non-AC',
             'harga' => 900000,
         ]);
 
         $response = $this
             ->actingAs($admin)
             ->put(route('kamar.update', $kamar), [
-                'tipe' => 'A+',
+                'tipe' => 'AC',
                 'harga' => 1000000,
             ]);
 
@@ -51,8 +51,85 @@ class AksesDanKamarTest extends TestCase
         $kamar->refresh();
 
         $this->assertSame('A1', $kamar->no_kamar);
-        $this->assertSame('A+', $kamar->tipe);
+        $this->assertSame('AC', $kamar->tipe);
         $this->assertSame('1000000.00', $kamar->harga);
+    }
+
+    public function test_ubah_kamar_kembali_ke_filter_status_yang_dipilih(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->create(["no_kamar" => "A1", "tipe" => "Non-AC", "harga" => 900000]);
+
+        foreach (["tersedia", "terisi"] as $status) {
+            $kamar->update([
+                "status" => $status === "tersedia" ? StatusKamar::Tersedia : StatusKamar::Terisi,
+            ]);
+
+            $this->actingAs($admin)
+                ->get(route("kamar.index", ["status" => $status]))
+                ->assertOk()
+                ->assertSee(route("kamar.edit", ["kamar" => $kamar, "status" => $status]), false);
+
+            $this->actingAs($admin)
+                ->get(route("kamar.edit", ["kamar" => $kamar, "status" => $status]))
+                ->assertOk()
+                ->assertSee('name="status" value="'.$status.'"', false)
+                ->assertSee('href="'.route("kamar.index", ["status" => $status]).'"', false);
+
+            $this->actingAs($admin)
+                ->put(route("kamar.update", $kamar), [
+                    "tipe" => "AC",
+                    "harga" => 1000000,
+                    "status" => $status,
+                ])
+                ->assertRedirect(route("kamar.index", ["status" => $status]));
+        }
+
+        $this->actingAs($admin)
+            ->put(route("kamar.update", $kamar), [
+                "tipe" => "AC",
+                "harga" => 1000000,
+                "status" => "tidak-dikenal",
+            ])
+            ->assertRedirect(route("kamar.index"));
+    }
+
+    public function test_form_ubah_kamar_menampilkan_dropdown_tipe_ac_dan_non_ac(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->create([
+            'no_kamar' => 'A1',
+            'tipe' => 'AC',
+        ]);
+
+        $this
+            ->actingAs($admin)
+            ->get(route('kamar.edit', $kamar))
+            ->assertOk()
+            ->assertSee('name="tipe"', false)
+            ->assertSee('>AC</option>', false)
+            ->assertSee('>Non-AC</option>', false)
+            ->assertSee('value="AC" selected', false);
+    }
+
+    public function test_tipe_kamar_selain_ac_atau_non_ac_ditolak(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->create(['no_kamar' => 'A1']);
+
+        $this
+            ->actingAs($admin)
+            ->from(route('kamar.edit', $kamar))
+            ->put(route('kamar.update', $kamar), [
+                'tipe' => 'VIP',
+                'harga' => 900000,
+            ])
+            ->assertRedirect(route('kamar.edit', $kamar))
+            ->assertSessionHasErrors([
+                'tipe' => 'Tipe kamar harus AC atau Non-AC.',
+            ]);
+
+        $this->assertNotSame('VIP', $kamar->fresh()->tipe);
     }
 
     public function test_update_kamar_tidak_mengubah_nomor_kamar(): void
@@ -60,7 +137,7 @@ class AksesDanKamarTest extends TestCase
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->create([
             'no_kamar' => 'A1',
-            'tipe' => 'A',
+            'tipe' => 'Non-AC',
             'harga' => 900000,
         ]);
 
@@ -68,7 +145,7 @@ class AksesDanKamarTest extends TestCase
             ->actingAs($admin)
             ->put(route('kamar.update', $kamar), [
                 'no_kamar' => 'Z9',
-                'tipe' => 'A',
+                'tipe' => 'AC',
                 'harga' => 950000,
             ])
             ->assertRedirect(route('kamar.index'));
@@ -119,21 +196,21 @@ class AksesDanKamarTest extends TestCase
         $this->seed(KamarSeeder::class);
 
         $this->assertSame(20, Kamar::count());
-        $this->assertSame(10, Kamar::where('tipe', 'A')->count());
-        $this->assertSame(10, Kamar::where('tipe', 'B')->count());
+        $this->assertSame(2, Kamar::where('tipe', 'AC')->count());
+        $this->assertSame(18, Kamar::where('tipe', 'Non-AC')->count());
 
         $a1 = Kamar::where('no_kamar', 'A1')->firstOrFail();
         $a2 = Kamar::where('no_kamar', 'A2')->firstOrFail();
         $b1 = Kamar::where('no_kamar', 'B1')->firstOrFail();
         $b2 = Kamar::where('no_kamar', 'B2')->firstOrFail();
 
-        $this->assertSame('A', $a1->tipe);
+        $this->assertSame('AC', $a1->tipe);
         $this->assertSame('900000.00', $a1->harga);
-        $this->assertSame('A', $a2->tipe);
+        $this->assertSame('Non-AC', $a2->tipe);
         $this->assertSame('600000.00', $a2->harga);
-        $this->assertSame('B', $b1->tipe);
+        $this->assertSame('AC', $b1->tipe);
         $this->assertSame('950000.00', $b1->harga);
-        $this->assertSame('B', $b2->tipe);
+        $this->assertSame('Non-AC', $b2->tipe);
         $this->assertSame('650000.00', $b2->harga);
         $this->assertSame(StatusKamar::Tersedia, $a1->status);
     }
@@ -142,7 +219,7 @@ class AksesDanKamarTest extends TestCase
     {
         Kamar::factory()->create([
             'no_kamar' => 'A1',
-            'tipe' => 'A',
+            'tipe' => 'AC',
             'harga' => 1200000,
         ]);
 

@@ -3,15 +3,16 @@
 @section('title', 'Detail Pembayaran')
 @section('header', 'Detail Pembayaran')
 
+@section('back')
+    <a href="{{ $fromStatus === 'semua' ? route('pembayaran.index') : route('pembayaran.index', ['status' => $fromStatus]) }}" aria-label="Kembali ke daftar pembayaran" title="Kembali" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-[var(--muted)] transition-colors hover:bg-[var(--bg)]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    </a>
+@endsection
+
 @section('content')
-    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <h2 class="text-base font-bold">Detail Pembayaran</h2>
-            <p class="mt-1 text-sm text-[var(--muted)]">Periksa bukti lalu validasi status pembayaran.</p>
-        </div>
-        <a href="{{ route('pembayaran.index') }}" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold hover:bg-[var(--bg)] md:h-10">
-            Kembali
-        </a>
+    <div class="mb-5">
+        <h2 class="text-base font-bold">Detail Pembayaran</h2>
+        <p class="mt-1 text-sm text-[var(--muted)]">Periksa bukti lalu validasi status pembayaran.</p>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
@@ -67,6 +68,7 @@
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="status" value="lunas">
+                    <input type="hidden" name="from_status" value="{{ $fromStatus }}">
                     <button type="submit" data-loading-text="Menyimpan..." class="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] bg-[#D5F5E3] px-4 text-sm font-semibold text-[#0A6B3D] transition-colors hover:bg-[#C3EBD5] disabled:cursor-not-allowed disabled:opacity-70">
                         Tandai Lunas
                     </button>
@@ -75,21 +77,9 @@
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="status" value="belum_lunas">
+                    <input type="hidden" name="from_status" value="{{ $fromStatus }}">
                     <button type="submit" data-loading-text="Menyimpan..." class="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] bg-[#FDE2E1] px-4 text-sm font-semibold text-[#B42318] transition-colors hover:bg-[#FBD3D1] disabled:cursor-not-allowed disabled:opacity-70">
                         Tandai Belum Lunas
-                    </button>
-                </form>
-            </div>
-
-            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-                <a href="{{ route('pembayaran.edit', $pembayaran) }}" class="inline-flex h-11 flex-1 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold hover:bg-[var(--bg)]">
-                    Ubah Data
-                </a>
-                <form method="POST" action="{{ route('pembayaran.destroy', $pembayaran) }}" onsubmit="return confirm('Hapus pembayaran ini? Bukti bayar juga akan dihapus permanen.')" class="flex-1">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] border border-[#F5C2BE] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--danger)] hover:bg-[#FDE2E1]/50">
-                        Hapus Pembayaran
                     </button>
                 </form>
             </div>

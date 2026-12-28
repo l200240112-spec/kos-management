@@ -59,7 +59,7 @@
                                 </td>
                                 <td data-label="Aksi">
                                     <div class="flex items-center justify-end gap-3">
-                                        <a href="{{ route('kamar.edit', $kamar) }}" class="text-sm font-semibold text-[var(--primary)] hover:underline">Ubah</a>
+                                        <a href="{{ route('kamar.edit', ['kamar' => $kamar, 'status' => $status]) }}" class="text-sm font-semibold text-[var(--primary)] hover:underline">Ubah</a>
                                     </div>
                                 </td>
                             </tr>

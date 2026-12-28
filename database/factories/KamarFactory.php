@@ -15,7 +15,7 @@ class KamarFactory extends Factory
     {
         return [
             'no_kamar' => strtoupper(fake()->unique()->bothify('?#')),
-            'tipe' => fake()->randomElement(['Standar', 'VIP', 'Hemat']),
+            'tipe' => fake()->randomElement(Kamar::TIPE_KAMAR),
             'harga' => fake()->numberBetween(500000, 1500000),
             'status' => StatusKamar::Tersedia,
         ];

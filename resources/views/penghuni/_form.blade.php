@@ -2,12 +2,15 @@
     $isEdit = isset($penghuni);
     $action = $isEdit ? route('penghuni.update', $penghuni) : route('penghuni.store');
     $tanggalMasuk = $isEdit && $penghuni->tanggal_masuk ? $penghuni->tanggal_masuk->format('Y-m-d') : '';
+    $kembaliKeDashboard = ! $isEdit && request('from') === 'dashboard';
 @endphp
 
 <form method="POST" action="{{ $action }}" class="space-y-5">
     @csrf
     @if ($isEdit)
         @method('PUT')
+    @elseif ($kembaliKeDashboard)
+        <input type="hidden" name="from" value="dashboard">
     @endif
 
     <div>
@@ -75,12 +78,13 @@
     </div>
 
     <div>
-        <label for="alamat_asal" class="mb-1.5 block text-sm font-semibold">Alamat Asal <span class="font-normal text-[var(--muted)]">(opsional)</span></label>
+        <label for="alamat_asal" class="mb-1.5 block text-sm font-semibold">Alamat Asal</label>
         <input
             id="alamat_asal"
             name="alamat_asal"
             type="text"
             value="{{ old('alamat_asal', $penghuni->alamat_asal ?? '') }}"
+            required
             maxlength="255"
             aria-describedby="@error('alamat_asal') alamat_asal-error @enderror"
             class="h-11 w-full rounded-[var(--radius-control)] border bg-[var(--surface)] px-3 text-sm focus:border-[var(--primary)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--primary)] @error('alamat_asal') border-[var(--danger)] @else border-[var(--border)] @enderror"
@@ -91,12 +95,13 @@
     </div>
 
     <div>
-        <label for="tanggal_masuk" class="mb-1.5 block text-sm font-semibold">Tanggal Masuk <span class="font-normal text-[var(--muted)]">(opsional)</span></label>
+        <label for="tanggal_masuk" class="mb-1.5 block text-sm font-semibold">Tanggal Masuk</label>
         <input
             id="tanggal_masuk"
             name="tanggal_masuk"
             type="date"
             value="{{ old('tanggal_masuk', $tanggalMasuk) }}"
+            required
             aria-describedby="@error('tanggal_masuk') tanggal_masuk-error @enderror"
             class="h-11 w-full rounded-[var(--radius-control)] border bg-[var(--surface)] px-3 text-sm focus:border-[var(--primary)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--primary)] @error('tanggal_masuk') border-[var(--danger)] @else border-[var(--border)] @enderror"
         >
@@ -109,7 +114,7 @@
         <button type="submit" data-loading-text="Menyimpan..." class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[#F5BE2E] active:bg-[#E8B226] disabled:cursor-not-allowed disabled:opacity-70">
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Penghuni' }}
         </button>
-        <a href="{{ route('penghuni.index') }}" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--bg)]">
+        <a href="{{ $kembaliKeDashboard ? route('dashboard') : route('penghuni.index') }}" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--bg)]">
             Batal
         </a>
     </div>

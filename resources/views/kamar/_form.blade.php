@@ -1,7 +1,12 @@
 {{-- Form ubah kamar: nomor kamar tetap, tipe dan harga bisa diperbarui. --}}
+@php
+    $statusAktif = $status ?? 'semua';
+@endphp
+
 <form method="POST" action="{{ route('kamar.update', $kamar) }}" class="space-y-5">
     @csrf
     @method('PUT')
+    <input type="hidden" name="status" value="{{ $statusAktif }}">
 
     <div>
         <p class="mb-1.5 block text-sm font-semibold">Nomor Kamar</p>
@@ -11,18 +16,18 @@
 
     <div>
         <label for="tipe" class="mb-1.5 block text-sm font-semibold">Tipe Kamar</label>
-        <input
+        <select
             id="tipe"
             name="tipe"
-            type="text"
-            value="{{ old('tipe', $kamar->tipe) }}"
             required
-            maxlength="100"
             autofocus
-            placeholder="Contoh: A, B"
             aria-describedby="@error('tipe') tipe-error @enderror"
             class="h-11 w-full rounded-lg border bg-[var(--surface)] px-3 text-sm focus:border-[var(--primary)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--primary)] @error('tipe') border-[var(--danger)] @else border-[var(--border)] @enderror"
         >
+            @foreach (\App\Models\Kamar::TIPE_KAMAR as $tipe)
+                <option value="{{ $tipe }}" @selected(old('tipe', $kamar->tipe) === $tipe)>{{ $tipe }}</option>
+            @endforeach
+        </select>
         @error('tipe')
             <p id="tipe-error" class="mt-1.5 text-sm text-[var(--danger)]" role="alert">{{ $message }}</p>
         @enderror
@@ -54,7 +59,7 @@
         <button type="submit" data-loading-text="Menyimpan..." class="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[#F5BE2E] active:bg-[#E8B226] disabled:cursor-not-allowed disabled:opacity-70">
             Simpan Perubahan
         </button>
-        <a href="{{ route('kamar.index') }}" class="inline-flex h-11 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--bg)]">
+        <a href="{{ route('kamar.index', $statusAktif === 'semua' ? [] : ['status' => $statusAktif]) }}" class="inline-flex h-11 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--bg)]">
             Batal
         </a>
     </div>

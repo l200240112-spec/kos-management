@@ -46,6 +46,8 @@ class PenghuniTransisiKamarTest extends TestCase
         $response = $this->actingAs($admin)->post(route('penghuni.store'), [
             'nama' => 'Siti Aminah',
             'no_hp' => '089876543210',
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamar->id,
         ]);
 
@@ -67,6 +69,8 @@ class PenghuniTransisiKamarTest extends TestCase
         $response = $this->actingAs($admin)->put(route('penghuni.update', $penghuni), [
             'nama' => $penghuni->nama,
             'no_hp' => $penghuni->no_hp,
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamarBaru->id,
         ]);
 
@@ -88,6 +92,8 @@ class PenghuniTransisiKamarTest extends TestCase
         $response = $this->actingAs($admin)->put(route('penghuni.update', $penghuni), [
             'nama' => $penghuni->nama,
             'no_hp' => $penghuni->no_hp,
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamarBaru->id,
         ]);
 
@@ -96,7 +102,7 @@ class PenghuniTransisiKamarTest extends TestCase
         $this->assertSame(StatusKamar::Terisi, $kamarLama->fresh()->status);
     }
 
-    public function test_hapus_penghuni_mengosongkan_kamar_dan_menyisakan_pembayaran(): void
+    public function test_hapus_penghuni_mengosongkan_kamar_dan_menghapus_pembayaran(): void
     {
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->create(['status' => StatusKamar::Terisi]);
@@ -113,12 +119,8 @@ class PenghuniTransisiKamarTest extends TestCase
 
         $this->assertDatabaseMissing('penghuni', ['id' => $penghuni->id]);
         $this->assertSame(StatusKamar::Tersedia, $kamar->fresh()->status);
-
-        $pembayaran->refresh();
-
-        $this->assertNull($pembayaran->penghuni_id);
-        $this->assertSame($penghuni->nama, $pembayaran->nama_pengirim);
-        $this->assertDatabaseCount('pembayaran', 1);
+        $this->assertDatabaseMissing('pembayaran', ['id' => $pembayaran->id]);
+        $this->assertDatabaseCount('pembayaran', 0);
     }
 
     public function test_validasi_penghuni_memakai_pesan_indonesia(): void
@@ -127,9 +129,35 @@ class PenghuniTransisiKamarTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('penghuni.store'), []);
 
-        $response->assertSessionHasErrors(['nama', 'no_hp', 'kamar_id']);
+        $response->assertSessionHasErrors(['nama', 'no_hp', 'alamat_asal', 'tanggal_masuk', 'kamar_id']);
         $this->assertSame('Nama penghuni wajib diisi.', session('errors')->get('nama')[0]);
         $this->assertSame('Nomor HP wajib diisi.', session('errors')->get('no_hp')[0]);
+        $this->assertSame('Alamat asal wajib diisi.', session('errors')->get('alamat_asal')[0]);
+        $this->assertSame('Tanggal masuk wajib diisi.', session('errors')->get('tanggal_masuk')[0]);
         $this->assertSame('Nomor kamar wajib dipilih.', session('errors')->get('kamar_id')[0]);
+    }
+
+    public function test_tambah_penghuni_ditolak_jika_alamat_atau_tanggal_masuk_kosong(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->create(['status' => StatusKamar::Tersedia]);
+
+        $this->actingAs($admin)
+            ->from(route('penghuni.create'))
+            ->post(route('penghuni.store'), [
+                'nama' => 'Budi Santoso',
+                'no_hp' => '081234567890',
+                'alamat_asal' => '',
+                'tanggal_masuk' => '',
+                'kamar_id' => $kamar->id,
+            ])
+            ->assertRedirect(route('penghuni.create'))
+            ->assertSessionHasErrors([
+                'alamat_asal' => 'Alamat asal wajib diisi.',
+                'tanggal_masuk' => 'Tanggal masuk wajib diisi.',
+            ]);
+
+        $this->assertSame(0, Penghuni::count());
+        $this->assertSame(StatusKamar::Tersedia, $kamar->fresh()->status);
     }
 }

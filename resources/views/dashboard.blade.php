@@ -30,7 +30,7 @@
 
             @if (Route::has('penghuni.create'))
                 <a
-                    href="{{ route('penghuni.create') }}"
+                    href="{{ route('penghuni.create', ['from' => 'dashboard']) }}"
                     class="inline-flex min-h-14 items-center justify-center gap-2 rounded-[var(--radius-card)] bg-[var(--accent)] px-5 py-4 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[#F5BE2E] active:bg-[#E8B226]"
                 >
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -57,18 +57,18 @@
                 </div>
 
                 <form method="GET" action="{{ route('dashboard') }}" class="mt-3 flex items-center gap-2">
-                    <label for="dashboard-cari" class="sr-only">Cari penghuni</label>
-                    <input
-                        id="dashboard-cari"
-                        name="q"
-                        type="search"
-                        value="{{ $pencarian }}"
-                        placeholder="Cari nama atau kamar"
-                        class="h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm focus:border-[var(--primary)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--primary)] md:h-10"
+                    <label for="dashboard-kamar" class="sr-only">Filter nomor kamar</label>
+                    <select
+                        id="dashboard-kamar"
+                        name="kamar_id"
+                        onchange="this.form.submit()"
+                        class="h-11 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm focus:border-[var(--primary)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--primary)] md:h-10"
                     >
-                    <button type="submit" class="inline-flex h-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold hover:bg-[var(--bg)] md:h-10">
-                        Cari
-                    </button>
+                        <option value="">Semua Kamar</option>
+                        @foreach ($kamarTerisi as $kamar)
+                            <option value="{{ $kamar->id }}" @selected($kamarDipilih?->id === $kamar->id)>{{ $kamar->no_kamar }}</option>
+                        @endforeach
+                    </select>
                 </form>
 
                 <div class="mt-4 space-y-2.5">
@@ -84,13 +84,13 @@
                         </x-list-row>
                     @empty
                         <x-empty-state
-                            :title="$pencarian !== '' ? 'Penghuni tidak ditemukan' : 'Belum ada penghuni'"
-                            :message="$pencarian !== '' ? 'Coba kata kunci nama atau nomor kamar lain.' : 'Penghuni yang ditambahkan akan muncul di sini.'"
+                            :title="$kamarDipilih !== null ? 'Penghuni tidak ditemukan' : 'Belum ada penghuni'"
+                            :message="$kamarDipilih !== null ? 'Tidak ada penghuni yang cocok dengan nomor kamar yang dipilih.' : 'Penghuni yang ditambahkan akan muncul di sini.'"
                         >
-                            @if ($pencarian !== '')
+                            @if ($kamarDipilih !== null)
                                 <x-slot:action>
                                     <a href="{{ route('dashboard') }}" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold hover:bg-[var(--bg)] md:h-10">
-                                        Reset pencarian
+                                        Reset Filter
                                     </a>
                                 </x-slot:action>
                             @endif

@@ -31,9 +31,4 @@ class Pembayaran extends Model
     {
         return $this->belongsTo(Kamar::class);
     }
-
-    public function penghuni(): BelongsTo
-    {
-        return $this->belongsTo(Penghuni::class);
-    }
 }

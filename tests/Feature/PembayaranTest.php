@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -37,7 +38,6 @@ class PembayaranTest extends TestCase
             ->assertSee('A1');
 
         $response = $this->post(route('bayar.store'), [
-            'nama_pengirim' => 'Budi',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('bukti.png', $this->pngBytes()),
         ]);
@@ -49,45 +49,45 @@ class PembayaranTest extends TestCase
 
         $this->assertSame($kamar->id, $pembayaran->kamar_id);
         $this->assertSame($penghuni->id, $pembayaran->penghuni_id);
+        $this->assertSame('Budi', $pembayaran->nama_pengirim);
         $this->assertSame(StatusPembayaran::MenungguValidasi, $pembayaran->status);
         $this->assertSame('750000.00', $pembayaran->nominal);
         $this->assertSame(now()->locale('id')->translatedFormat('F Y'), $pembayaran->periode);
         Storage::disk('local')->assertExists($pembayaran->bukti_bayar);
     }
 
-    public function test_kamar_tanpa_penghuni_tetap_bisa_mengirim(): void
+    public function test_kamar_tersedia_tidak_bisa_mengirim_bukti(): void
     {
         $kamar = Kamar::factory()->create(['no_kamar' => 'B1']);
 
         $this->post(route('bayar.store'), [
-            'nama_pengirim' => 'Tamu',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('bukti.png', $this->pngBytes()),
-        ])->assertRedirect(route('bayar.create'));
+        ])->assertSessionHasErrors([
+            'kamar_id' => 'Nomor kamar tidak tersedia untuk pembayaran.',
+        ]);
 
-        $this->assertNull(Pembayaran::firstOrFail()->penghuni_id);
+        $this->assertSame(0, Pembayaran::count());
     }
 
     public function test_validasi_unggah_publik_memakai_pesan_indonesia(): void
     {
-        $kamar = Kamar::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create();
+        Penghuni::factory()->create(['kamar_id' => $kamar->id]);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [])
             ->assertRedirect(route('bayar.create'))
             ->assertSessionHasErrors([
-                'nama_pengirim' => 'Nama wajib diisi.',
                 'kamar_id' => 'Nomor kamar wajib dipilih.',
                 'bukti_bayar' => 'Foto bukti pembayaran wajib diunggah.',
             ]);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [
-            'nama_pengirim' => 'Budi',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
         ])->assertSessionHasErrors(['bukti_bayar' => 'Foto harus berformat JPG atau PNG.']);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [
-            'nama_pengirim' => 'Budi',
             'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('besar.png', $this->pngBytes().str_repeat('0', 3 * 1024 * 1024)),
         ])->assertSessionHasErrors(['bukti_bayar' => 'Ukuran foto maksimal 2 MB.']);
@@ -106,7 +106,7 @@ class PembayaranTest extends TestCase
         $this->post(route('bayar.store'), [])->assertStatus(429);
     }
 
-    public function test_daftar_filter_dan_pencarian_pembayaran(): void
+    public function test_daftar_filter_pembayaran(): void
     {
         $admin = User::factory()->create();
         $kamarA = Kamar::factory()->create(['no_kamar' => 'A1']);
@@ -137,12 +137,6 @@ class PembayaranTest extends TestCase
 
         $filter = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'lunas']));
         $this->assertSame([$lunas->id], $filter->viewData('daftarPembayaran')->pluck('id')->all());
-
-        $cari = $this->actingAs($admin)->get(route('pembayaran.index', ['q' => 'B1']));
-        $this->assertSame([$menunggu->id], $cari->viewData('daftarPembayaran')->pluck('id')->all());
-
-        $gabung = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'lunas', 'q' => 'B1']));
-        $this->assertSame([], $gabung->viewData('daftarPembayaran')->pluck('id')->all());
     }
 
     public function test_detail_bukti_dan_validasi_status(): void
@@ -170,6 +164,11 @@ class PembayaranTest extends TestCase
             ->assertSee('Rp750.000')
             ->assertSee('Tandai Lunas')
             ->assertSee('Tandai Belum Lunas')
+            ->assertSee('aria-label="Kembali ke daftar pembayaran"', false)
+            ->assertSee('href="'.route('pembayaran.index').'"', false)
+            ->assertDontSee('Kembali</a>', false)
+            ->assertDontSee('Ubah Data')
+            ->assertDontSee('Hapus Pembayaran')
             ->assertSee('Menunggu Validasi');
 
         $bukti = $this->actingAs($admin)->get(route('pembayaran.bukti', $pembayaran));
@@ -193,52 +192,52 @@ class PembayaranTest extends TestCase
         $this->assertSame(StatusPembayaran::Lunas, $pembayaran->fresh()->status);
     }
 
-    public function test_crud_admin_dan_berkas_bukti(): void
+    public function test_admin_bisa_menghapus_pembayaran_dengan_bukti(): void
     {
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->create(['no_kamar' => 'A1']);
+        $path = 'bukti-bayar/akan-dihapus.png';
+        Storage::disk('local')->put($path, $this->pngBytes());
 
-        $this->actingAs($admin)->post(route('pembayaran.store'), [
+        $pembayaran = Pembayaran::factory()->create([
             'kamar_id' => $kamar->id,
             'nama_pengirim' => 'Budi',
-            'nominal' => 750000,
-            'periode' => 'Desember 2026',
-            'bukti_bayar' => UploadedFile::fake()->createWithContent('awal.png', $this->pngBytes()),
-        ])->assertRedirect(route('pembayaran.index'));
+            'status' => StatusPembayaran::MenungguValidasi,
+            'bukti_bayar' => $path,
+        ]);
 
-        $pembayaran = Pembayaran::firstOrFail();
-        $pathLama = $pembayaran->bukti_bayar;
-        Storage::disk('local')->assertExists($pathLama);
-        $this->assertSame(StatusPembayaran::MenungguValidasi, $pembayaran->status);
-
-        $this->actingAs($admin)->put(route('pembayaran.update', $pembayaran), [
-            'kamar_id' => $kamar->id,
-            'nama_pengirim' => 'Budi Baru',
-            'nominal' => 800000,
-            'periode' => 'Januari 2027',
-            'bukti_bayar' => UploadedFile::fake()->createWithContent('baru.png', $this->pngBytes()),
-        ])->assertRedirect(route('pembayaran.show', $pembayaran));
-
-        $pembayaran->refresh();
-        $pathBaru = $pembayaran->bukti_bayar;
-        $this->assertNotSame($pathLama, $pathBaru);
-        Storage::disk('local')->assertMissing($pathLama);
-        Storage::disk('local')->assertExists($pathBaru);
-
-        $this->actingAs($admin)->put(route('pembayaran.update', $pembayaran), [
-            'kamar_id' => $kamar->id,
-            'nama_pengirim' => 'Budi Tanpa Ganti',
-            'nominal' => 800000,
-            'periode' => 'Januari 2027',
-        ])->assertRedirect(route('pembayaran.show', $pembayaran));
-
-        $this->assertSame($pathBaru, $pembayaran->fresh()->bukti_bayar);
+        Storage::disk('local')->assertExists($path);
 
         $this->actingAs($admin)->delete(route('pembayaran.destroy', $pembayaran))
             ->assertRedirect(route('pembayaran.index'));
 
-        Storage::disk('local')->assertMissing($pathBaru);
+        Storage::disk('local')->assertMissing($path);
         $this->assertSame(0, Pembayaran::count());
+    }
+
+    public function test_route_edit_update_create_dan_store_pembayaran_tidak_tersedia(): void
+    {
+        $admin = User::factory()->create();
+        $pembayaran = Pembayaran::factory()->create();
+
+        $this->assertFalse(Route::has('pembayaran.edit'));
+        $this->assertFalse(Route::has('pembayaran.update'));
+        $this->assertFalse(Route::has('pembayaran.create'));
+        $this->assertFalse(Route::has('pembayaran.store'));
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index'))
+            ->assertOk()
+            ->assertDontSee('/pembayaran/'.$pembayaran->id.'/edit', false)
+            ->assertDontSee('/pembayaran/create', false);
+
+        $this->actingAs($admin)
+            ->get('/pembayaran/'.$pembayaran->id.'/edit')
+            ->assertNotFound();
+
+        $this->actingAs($admin)
+            ->get('/pembayaran/create')
+            ->assertNotFound();
     }
 
     public function test_akses_pembayaran_dan_bukti(): void

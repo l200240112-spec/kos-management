@@ -30,11 +30,41 @@ class PenghuniDanTransisiKamarTest extends TestCase
             ->post(route('penghuni.store'), [
                 'nama' => 'Budi',
                 'no_hp' => '081234567890',
+                'alamat_asal' => 'Solo',
+                'tanggal_masuk' => '2026-12-01',
                 'kamar_id' => $kamar->id,
             ])
             ->assertRedirect(route('penghuni.index'));
 
         $this->assertSame(StatusKamar::Terisi, $kamar->fresh()->status);
+        $this->assertDatabaseHas('penghuni', [
+            'nama' => 'Budi',
+            'kamar_id' => $kamar->id,
+        ]);
+    }
+
+    public function test_tambah_penghuni_dari_dashboard_kembali_ke_dashboard(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->create(['no_kamar' => 'A1']);
+
+        $this->actingAs($admin)
+            ->get(route('penghuni.create', ['from' => 'dashboard']))
+            ->assertOk()
+            ->assertSee('name="from" value="dashboard"', false)
+            ->assertSee('href="'.route('dashboard').'" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border', false);
+
+        $this->actingAs($admin)
+            ->post(route('penghuni.store'), [
+                'nama' => 'Budi',
+                'no_hp' => '081234567890',
+                'alamat_asal' => 'Solo',
+                'tanggal_masuk' => '2026-12-01',
+                'kamar_id' => $kamar->id,
+                'from' => 'dashboard',
+            ])
+            ->assertRedirect(route('dashboard'));
+
         $this->assertDatabaseHas('penghuni', [
             'nama' => 'Budi',
             'kamar_id' => $kamar->id,
@@ -52,6 +82,8 @@ class PenghuniDanTransisiKamarTest extends TestCase
             ->post(route('penghuni.store'), [
                 'nama' => 'Siti',
                 'no_hp' => '081298765432',
+                'alamat_asal' => 'Solo',
+                'tanggal_masuk' => '2026-12-01',
                 'kamar_id' => $kamar->id,
             ])
             ->assertRedirect(route('penghuni.create'))
@@ -71,6 +103,8 @@ class PenghuniDanTransisiKamarTest extends TestCase
         $this->actingAs($admin)->post(route('penghuni.store'), [
             'nama' => 'Budi',
             'no_hp' => '081234567890',
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamarA->id,
         ])->assertRedirect(route('penghuni.index'));
 
@@ -80,6 +114,8 @@ class PenghuniDanTransisiKamarTest extends TestCase
             ->put(route('penghuni.update', $penghuni), [
                 'nama' => 'Budi',
                 'no_hp' => '081234567890',
+                'alamat_asal' => 'Solo',
+                'tanggal_masuk' => '2026-12-01',
                 'kamar_id' => $kamarB->id,
             ])
             ->assertRedirect(route('penghuni.index'));
@@ -89,7 +125,7 @@ class PenghuniDanTransisiKamarTest extends TestCase
         $this->assertSame($kamarB->id, $penghuni->fresh()->kamar_id);
     }
 
-    public function test_hapus_penghuni_mengosongkan_kamar_dan_pembayaran_tetap(): void
+    public function test_hapus_penghuni_mengosongkan_kamar_dan_menghapus_pembayaran(): void
     {
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->create(['no_kamar' => 'A1']);
@@ -97,6 +133,8 @@ class PenghuniDanTransisiKamarTest extends TestCase
         $this->actingAs($admin)->post(route('penghuni.store'), [
             'nama' => 'Budi',
             'no_hp' => '081234567890',
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamar->id,
         ])->assertRedirect(route('penghuni.index'));
 
@@ -113,15 +151,13 @@ class PenghuniDanTransisiKamarTest extends TestCase
 
         $this->assertSame(StatusKamar::Tersedia, $kamar->fresh()->status);
         $this->assertDatabaseMissing('penghuni', ['id' => $penghuni->id]);
-        $this->assertDatabaseHas('pembayaran', [
-            'id' => $pembayaran->id,
-            'penghuni_id' => null,
-            'nama_pengirim' => 'Budi',
-        ]);
+        $this->assertDatabaseMissing('pembayaran', ['id' => $pembayaran->id]);
 
         $this->actingAs($admin)->post(route('penghuni.store'), [
             'nama' => 'Siti',
             'no_hp' => '081298765432',
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamar->id,
         ])->assertRedirect(route('penghuni.index'));
 
@@ -140,6 +176,8 @@ class PenghuniDanTransisiKamarTest extends TestCase
             ->assertSessionHasErrors([
                 'nama' => 'Nama penghuni wajib diisi.',
                 'no_hp' => 'Nomor HP wajib diisi.',
+                'alamat_asal' => 'Alamat asal wajib diisi.',
+                'tanggal_masuk' => 'Tanggal masuk wajib diisi.',
                 'kamar_id' => 'Nomor kamar wajib dipilih.',
             ]);
 
@@ -149,6 +187,8 @@ class PenghuniDanTransisiKamarTest extends TestCase
             ->post(route('penghuni.store'), [
                 'nama' => 'Budi',
                 'no_hp' => str_repeat('0', 21),
+                'alamat_asal' => 'Solo',
+                'tanggal_masuk' => '2026-12-01',
                 'kamar_id' => $kamar->id,
             ])
             ->assertRedirect(route('penghuni.create'))

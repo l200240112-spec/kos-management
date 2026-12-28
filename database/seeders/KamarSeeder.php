@@ -10,19 +10,21 @@ class KamarSeeder extends Seeder
 {
     /**
      * Daftar kamar tetap: 10 kamar A dan 10 kamar B.
-     * A1 dan B1 ber-AC, sisanya non-AC.
+     * A1 dan B1 ber-AC, sisanya Non-AC.
      */
     public function run(): void
     {
         $daftar = [];
 
         for ($nomor = 1; $nomor <= 10; $nomor++) {
+            $tipe = $nomor === 1 ? 'AC' : 'Non-AC';
+
             $daftar['A'.$nomor] = [
-                'tipe' => 'A',
+                'tipe' => $tipe,
                 'harga' => $nomor === 1 ? 900000 : 600000,
             ];
             $daftar['B'.$nomor] = [
-                'tipe' => 'B',
+                'tipe' => $tipe,
                 'harga' => $nomor === 1 ? 950000 : 650000,
             ];
         }

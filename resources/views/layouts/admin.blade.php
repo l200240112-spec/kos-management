@@ -36,9 +36,9 @@
     <div class="flex min-h-screen flex-col md:flex-row">
         <!-- Sidebar -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[220px] -translate-x-full transform flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-transform duration-200 ease-in-out md:w-[72px] md:translate-x-0 xl:w-[220px]">
-            <div class="flex h-16 items-center border-b border-[var(--border)] px-6 md:justify-center md:px-0 xl:justify-start xl:px-6">
-                <span class="text-sm font-bold tracking-wide text-[var(--primary)] md:hidden xl:inline">Kos Management</span>
-                <span class="hidden text-lg font-bold text-[var(--primary)] md:inline xl:hidden" aria-hidden="true">K</span>
+            <div class="flex h-16 items-center gap-2 border-b border-[var(--border)] px-6 md:justify-center md:px-0 xl:justify-start xl:px-6">
+                <img src="{{ asset('images/logo-the-kost.png') }}" alt="The Kost" class="h-8 w-8 shrink-0 object-contain">
+                <span class="text-sm font-bold tracking-wide text-[var(--primary)] md:hidden xl:inline" aria-hidden="true">The Kost</span>
             </div>
 
             <nav class="flex-1 space-y-1.5 px-4 py-6 md:px-2 xl:px-4" aria-label="Menu utama">
@@ -86,6 +86,7 @@
                     <button type="button" class="flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-[var(--muted)] hover:bg-[var(--bg)] md:hidden" onclick="toggleSidebar()" aria-label="Buka menu">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                     </button>
+                    @yield('back')
                     <h1 class="truncate text-base font-bold text-[var(--text)] md:text-xl">@yield('header', 'Dashboard')</h1>
                 </div>
                 <div class="shrink-0 text-xs font-medium text-[var(--muted)] sm:text-sm">

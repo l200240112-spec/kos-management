@@ -33,5 +33,5 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/pembayaran/{pembayaran}/status', [PembayaranController::class, 'status'])->name('pembayaran.status');
     Route::get('/pembayaran/{pembayaran}/bukti', [PembayaranController::class, 'bukti'])->name('pembayaran.bukti');
-    Route::resource('pembayaran', PembayaranController::class);
+    Route::resource('pembayaran', PembayaranController::class)->only(['index', 'show', 'destroy']);
 });

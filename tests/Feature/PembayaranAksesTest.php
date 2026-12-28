@@ -27,11 +27,7 @@ class PembayaranAksesTest extends TestCase
 
         $routes = [
             ['get', route('pembayaran.index')],
-            ['get', route('pembayaran.create')],
-            ['post', route('pembayaran.store')],
             ['get', route('pembayaran.show', $pembayaran)],
-            ['get', route('pembayaran.edit', $pembayaran)],
-            ['put', route('pembayaran.update', $pembayaran)],
             ['delete', route('pembayaran.destroy', $pembayaran)],
             ['patch', route('pembayaran.status', $pembayaran)],
             ['get', route('pembayaran.bukti', $pembayaran)],

@@ -3,6 +3,23 @@
 @section('title', 'Detail Penghuni')
 @section('header', 'Detail Penghuni')
 
+@section('back')
+    @php
+        $pilihanStatus = ['semua', ...array_map(fn ($case) => $case->value, \App\Enums\StatusPembayaran::cases())];
+        $fromStatus = (string) request()->query('from_status', 'semua');
+        $fromStatus = in_array($fromStatus, $pilihanStatus, true) ? $fromStatus : 'semua';
+    @endphp
+    @if (request()->query('from') === 'pembayaran')
+        <a href="{{ $fromStatus === 'semua' ? route('pembayaran.index') : route('pembayaran.index', ['status' => $fromStatus]) }}" aria-label="Kembali ke daftar pembayaran" title="Kembali" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-[var(--muted)] transition-colors hover:bg-[var(--bg)]">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </a>
+    @else
+        <a href="{{ route('penghuni.index') }}" aria-label="Kembali ke daftar penghuni" title="Kembali" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-[var(--muted)] transition-colors hover:bg-[var(--bg)]">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </a>
+    @endif
+@endsection
+
 @section('content')
     <div class="max-w-3xl space-y-4">
         <div class="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
@@ -40,22 +57,6 @@
                     <dd class="mt-1 text-sm">{{ $penghuni->tanggal_masuk?->locale('id')->translatedFormat('d F Y') ?? '-' }}</dd>
                 </div>
             </dl>
-
-            <div class="mt-6 flex flex-wrap gap-3 border-t border-[var(--border)] pt-5">
-                <a href="{{ route('penghuni.edit', $penghuni) }}" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--text)] md:h-10">
-                    Ubah Data
-                </a>
-                <a href="{{ route('penghuni.index') }}" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold md:h-10">
-                    Kembali
-                </a>
-                <form method="POST" action="{{ route('penghuni.destroy', $penghuni) }}" onsubmit="return confirm('Hapus penghuni ini? Kamar akan kembali tersedia dan data diri dihapus permanen.')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-[#F5C2BE] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--danger)] hover:bg-[#FDE2E1]/50 md:h-10">
-                        Hapus Penghuni
-                    </button>
-                </form>
-            </div>
         </div>
 
         <div class="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)]">

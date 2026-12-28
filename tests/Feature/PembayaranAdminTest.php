@@ -50,13 +50,13 @@ class PembayaranAdminTest extends TestCase
         $this->assertSame(StatusPembayaran::Lunas, $daftar->last()->status);
     }
 
-    public function test_filter_dan_pencarian_pembayaran_bisa_digabung(): void
+    public function test_filter_status_pembayaran(): void
     {
         $admin = User::factory()->create();
         $kamarA = Kamar::factory()->create(['no_kamar' => 'A1']);
         $kamarB = Kamar::factory()->create(['no_kamar' => 'B1']);
 
-        $budi = Pembayaran::factory()->create([
+        Pembayaran::factory()->create([
             'kamar_id' => $kamarA->id,
             'nama_pengirim' => 'Budi Santoso',
             'status' => StatusPembayaran::MenungguValidasi,
@@ -67,24 +67,24 @@ class PembayaranAdminTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('pembayaran.index', ['q' => 'Budi']))
-            ->assertOk()
-            ->assertViewHas('daftarPembayaran', fn ($daftar) => $daftar->pluck('id')->all() === [$budi->id]);
-
-        $this->actingAs($admin)
             ->get(route('pembayaran.index', ['status' => 'lunas']))
             ->assertOk()
             ->assertViewHas('daftarPembayaran', fn ($daftar) => $daftar->pluck('id')->all() === [$siti->id]);
+    }
+
+    public function test_halaman_pembayaran_tanpa_form_cari_dan_tombol_tambah(): void
+    {
+        $admin = User::factory()->create();
 
         $this->actingAs($admin)
-            ->get(route('pembayaran.index', ['status' => 'lunas', 'q' => 'Siti']))
+            ->get(route('pembayaran.index'))
             ->assertOk()
-            ->assertViewHas('daftarPembayaran', fn ($daftar) => $daftar->pluck('id')->all() === [$siti->id]);
-
-        $this->actingAs($admin)
-            ->get(route('pembayaran.index', ['status' => 'lunas', 'q' => 'Budi']))
-            ->assertOk()
-            ->assertViewHas('daftarPembayaran', fn ($daftar) => $daftar->isEmpty());
+            ->assertDontSee('name="q"', false)
+            ->assertDontSee('pembayaran-cari', false)
+            ->assertDontSee('Cari</button>', false)
+            ->assertDontSee('Tambah Pembayaran')
+            ->assertDontSee('/pembayaran/create', false)
+            ->assertDontSee('?q=', false);
     }
 
     public function test_validasi_lunas_mengisi_waktu_dan_tampil_di_daftar_penghuni(): void
@@ -127,6 +127,169 @@ class PembayaranAdminTest extends TestCase
 
         $this->assertSame(StatusPembayaran::BelumLunas, $pembayaran->status);
         $this->assertTrue($pembayaran->divalidasi_pada->greaterThan($waktuPertama));
+    }
+
+    public function test_penghuni_tanpa_pembayaran_tampil_dan_dihitung_belum_lunas(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+
+        $response = $this->actingAs($admin)->get(route('pembayaran.index'));
+
+        $response->assertOk()
+            ->assertSee('Budi')
+            ->assertSee('Belum Lunas');
+
+        $jumlah = $response->viewData('jumlah');
+
+        $this->assertSame(1, $jumlah['semua']);
+        $this->assertSame(1, $jumlah[StatusPembayaran::BelumLunas->value]);
+        $this->assertSame(
+            ['Budi'],
+            $response->viewData('daftarPenghuniBelumLunas')->pluck('nama')->all(),
+        );
+        $this->assertTrue($response->viewData('daftarPembayaran')->isEmpty());
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index', ['status' => StatusPembayaran::BelumLunas->value]))
+            ->assertOk()
+            ->assertSee('Budi');
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index', ['status' => StatusPembayaran::Lunas->value]))
+            ->assertOk()
+            ->assertDontSee('Budi');
+    }
+
+    public function test_detail_penghuni_dari_daftar_pembayaran_kembali_ke_pembayaran(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        $penghuni = Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index'))
+            ->assertOk()
+            ->assertSee(route('penghuni.show', ['penghuni' => $penghuni, 'from' => 'pembayaran']), false);
+
+        $this->actingAs($admin)
+            ->get(route('penghuni.show', ['penghuni' => $penghuni, 'from' => 'pembayaran']))
+            ->assertOk()
+            ->assertSee('aria-label="Kembali ke daftar pembayaran"', false)
+            ->assertSee('href="'.route('pembayaran.index').'"', false)
+            ->assertDontSee('aria-label="Kembali ke daftar penghuni"', false);
+
+        $this->actingAs($admin)
+            ->get(route('penghuni.show', $penghuni))
+            ->assertOk()
+            ->assertSee('aria-label="Kembali ke daftar penghuni"', false)
+            ->assertSee('href="'.route('penghuni.index').'"', false)
+            ->assertDontSee('aria-label="Kembali ke daftar pembayaran"', false);
+    }
+
+    public function test_pembayaran_admin_terhubung_ke_penghuni_dan_mengikuti_status_pembayaran(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        $penghuni = Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+
+        $pembayaran = Pembayaran::factory()->create([
+            'kamar_id' => $kamar->id,
+            'penghuni_id' => $penghuni->id,
+            'nama_pengirim' => 'Budi',
+            'status' => StatusPembayaran::MenungguValidasi,
+        ]);
+
+        $this->assertSame($penghuni->id, $pembayaran->penghuni_id);
+        $this->assertSame(StatusPembayaran::MenungguValidasi, $pembayaran->status);
+        $this->assertSame(StatusPembayaran::MenungguValidasi, $penghuni->fresh()->statusPembayaran);
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index'))
+            ->assertOk()
+            ->assertViewHas('daftarPenghuniBelumLunas', fn ($daftar) => $daftar->isEmpty())
+            ->assertViewHas('jumlah', fn ($jumlah) => $jumlah[StatusPembayaran::BelumLunas->value] === 0
+                && $jumlah[StatusPembayaran::MenungguValidasi->value] === 1);
+
+        $this->actingAs($admin)->patch(route('pembayaran.status', $pembayaran), [
+            'status' => StatusPembayaran::Lunas->value,
+        ])->assertRedirect();
+
+        $this->assertSame(StatusPembayaran::Lunas, $penghuni->fresh()->statusPembayaran);
+    }
+
+    public function test_aksi_pembayaran_kembali_ke_filter_status_yang_dipilih(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->create(['no_kamar' => 'A1']);
+        $penghuni = Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+        $pembayaran = Pembayaran::factory()->lunas()->create([
+            'kamar_id' => $kamar->id,
+            'penghuni_id' => $penghuni->id,
+            'nama_pengirim' => 'Budi',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index', ['status' => 'lunas']))
+            ->assertOk()
+            ->assertSee(route('pembayaran.show', ['pembayaran' => $pembayaran, 'from_status' => 'lunas']), false)
+            ->assertSee('name="from_status" value="lunas"', false);
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.show', ['pembayaran' => $pembayaran, 'from_status' => 'lunas']))
+            ->assertOk()
+            ->assertSee('href="'.route('pembayaran.index', ['status' => 'lunas']).'"', false)
+            ->assertSee('name="from_status" value="lunas"', false);
+
+        $this->actingAs($admin)
+            ->patch(route('pembayaran.status', $pembayaran), [
+                'status' => 'belum_lunas',
+                'from_status' => 'lunas',
+            ])
+            ->assertRedirect(route('pembayaran.show', ['pembayaran' => $pembayaran, 'from_status' => 'lunas']));
+
+        $this->actingAs($admin)
+            ->delete(route('pembayaran.destroy', $pembayaran), ['from_status' => 'lunas'])
+            ->assertRedirect(route('pembayaran.index', ['status' => 'lunas']));
+
+        $this->actingAs($admin)
+            ->delete(route('pembayaran.destroy', Pembayaran::factory()->create(['kamar_id' => $kamar->id])), ['from_status' => 'tidak-dikenal'])
+            ->assertRedirect(route('pembayaran.index'));
+    }
+
+    public function test_detail_penghuni_dari_filter_pembayaran_kembali_ke_filter_yang_sama(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        $penghuni = Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index', ['status' => 'belum_lunas']))
+            ->assertOk()
+            ->assertSee(route('penghuni.show', [
+                'penghuni' => $penghuni,
+                'from' => 'pembayaran',
+                'from_status' => 'belum_lunas',
+            ]));
+
+        $this->actingAs($admin)
+            ->get(route('penghuni.show', [
+                'penghuni' => $penghuni,
+                'from' => 'pembayaran',
+                'from_status' => 'belum_lunas',
+            ]))
+            ->assertOk()
+            ->assertSee('aria-label="Kembali ke daftar pembayaran"', false)
+            ->assertSee('href="'.route('pembayaran.index', ['status' => 'belum_lunas']).'"', false);
+
+        $this->actingAs($admin)
+            ->get(route('penghuni.show', [
+                'penghuni' => $penghuni,
+                'from' => 'pembayaran',
+            ]))
+            ->assertOk()
+            ->assertSee('href="'.route('pembayaran.index').'"', false);
     }
 
     public function test_hapus_pembayaran_menghapus_berkas_bukti(): void

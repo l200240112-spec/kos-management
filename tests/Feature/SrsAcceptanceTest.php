@@ -32,11 +32,11 @@ class SrsAcceptanceTest extends TestCase
     public function test_t01_kiriman_publik_tampil_di_dashboard_menunggu_validasi(): void
     {
         $admin = User::factory()->create();
-        Kamar::factory()->create(['no_kamar' => 'A1', 'harga' => 750000]);
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1', 'harga' => 750000]);
+        Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
 
         $this->post(route('bayar.store'), [
-            'nama_pengirim' => 'Budi',
-            'kamar_id' => 1,
+            'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->createWithContent('bukti.png', $this->pngBytes()),
         ])->assertRedirect(route('bayar.create'));
 
@@ -54,15 +54,15 @@ class SrsAcceptanceTest extends TestCase
 
     public function test_t02_berkas_tidak_valid_ditolak(): void
     {
-        Kamar::factory()->create(['no_kamar' => 'A1']);
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [])
             ->assertRedirect(route('bayar.create'))
-            ->assertSessionHasErrors(['nama_pengirim', 'kamar_id', 'bukti_bayar']);
+            ->assertSessionHasErrors(['kamar_id', 'bukti_bayar']);
 
         $this->from(route('bayar.create'))->post(route('bayar.store'), [
-            'nama_pengirim' => 'Budi',
-            'kamar_id' => 1,
+            'kamar_id' => $kamar->id,
             'bukti_bayar' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
         ])->assertSessionHasErrors(['bukti_bayar']);
 
@@ -82,7 +82,7 @@ class SrsAcceptanceTest extends TestCase
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->create([
             'no_kamar' => 'A1',
-            'tipe' => 'A',
+            'tipe' => 'Non-AC',
             'harga' => 600000,
         ]);
 
@@ -92,7 +92,7 @@ class SrsAcceptanceTest extends TestCase
 
         $this->actingAs($admin)
             ->put(route('kamar.update', $kamar), [
-                'tipe' => 'A',
+                'tipe' => 'AC',
                 'harga' => 700000,
             ])
             ->assertRedirect(route('kamar.index'));
@@ -109,6 +109,8 @@ class SrsAcceptanceTest extends TestCase
         $this->actingAs($admin)->post(route('penghuni.store'), [
             'nama' => 'Budi',
             'no_hp' => '081234567890',
+            'alamat_asal' => 'Solo',
+            'tanggal_masuk' => '2026-12-01',
             'kamar_id' => $kamar->id,
         ])->assertRedirect(route('penghuni.index'));
 

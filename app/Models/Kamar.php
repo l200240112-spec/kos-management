@@ -7,13 +7,19 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['no_kamar', 'tipe', 'harga', 'status'])]
 class Kamar extends Model
 {
     use HasFactory;
+
+    /**
+     * Pilihan tipe kamar yang tersedia pada form ubah kamar.
+     *
+     * @var list<string>
+     */
+    public const TIPE_KAMAR = ['AC', 'Non-AC'];
 
     protected $table = 'kamar';
 
@@ -31,11 +37,6 @@ class Kamar extends Model
     public function penghuniAktif(): HasOne
     {
         return $this->hasOne(Penghuni::class)->latestOfMany();
-    }
-
-    public function pembayaran(): HasMany
-    {
-        return $this->hasMany(Pembayaran::class);
     }
 
     /**

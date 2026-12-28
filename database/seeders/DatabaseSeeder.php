@@ -17,9 +17,17 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        $email = env('ADMIN_EMAIL');
+        $password = env('ADMIN_PASSWORD');
+
+        if (! is_string($email) || $email === '' || ! is_string($password) || $password === '') {
+            throw new \RuntimeException('ADMIN_EMAIL dan ADMIN_PASSWORD wajib diisi di .env.');
+        }
+
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Admin The Kost',
+            'email' => $email,
+            'password' => $password,
         ]);
 
         $this->call(KamarSeeder::class);

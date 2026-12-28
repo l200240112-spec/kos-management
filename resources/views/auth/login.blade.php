@@ -11,7 +11,10 @@
     <main class="flex min-h-screen items-center justify-center px-4 py-10">
         <div class="w-full max-w-[400px] rounded-xl border border-[#E8E8E5] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-8">
             <div class="mb-8">
-                <p class="text-sm font-semibold tracking-wide text-[#0B6664]">Kos Management</p>
+                <div class="flex items-center gap-2">
+                    <img src="{{ asset('images/logo-the-kost.png') }}" alt="" class="h-8 w-8 shrink-0 object-contain" aria-hidden="true">
+                    <p class="text-sm font-semibold tracking-wide text-[#0B6664]">The Kost</p>
+                </div>
                 <h1 class="mt-2 text-xl font-bold">Masuk Admin</h1>
                 <p class="mt-1 text-sm text-[#6B6F72]">Gunakan akun pengelola untuk melihat data kos.</p>
             </div>
