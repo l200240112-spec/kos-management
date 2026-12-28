@@ -17,8 +17,8 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('admin.email');
+        $password = config('admin.password');
 
         if (! is_string($email) || $email === '' || ! is_string($password) || $password === '') {
             throw new \RuntimeException('ADMIN_EMAIL dan ADMIN_PASSWORD wajib diisi di .env.');
