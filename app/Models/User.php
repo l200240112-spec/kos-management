@@ -17,6 +17,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // Mengatur konversi waktu verifikasi email dan hashing password.
     /**
      * Get the attributes that should be cast.
      *

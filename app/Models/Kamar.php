@@ -23,6 +23,7 @@ class Kamar extends Model
 
     protected $table = 'kamar';
 
+    // Mengatur konversi tipe atribut harga dan status kamar.
     /**
      * @return array<string, string>
      */
@@ -34,11 +35,13 @@ class Kamar extends Model
         ];
     }
 
+    // Mengambil penghuni terbaru yang menempati kamar ini.
     public function penghuniAktif(): HasOne
     {
         return $this->hasOne(Penghuni::class)->latestOfMany();
     }
 
+    // Mengurutkan kamar berdasarkan huruf lalu angka nomor kamar.
     /**
      * Urutkan kamar berdasarkan huruf tipe lalu angka (A1, A2, ..., A9, A10, B1, ...).
      */

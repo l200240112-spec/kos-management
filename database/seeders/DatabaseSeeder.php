@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
+    // Mengisi akun admin dari konfigurasi dan menjalankan seeder kamar.
     /**
      * Seed the application's database.
      */

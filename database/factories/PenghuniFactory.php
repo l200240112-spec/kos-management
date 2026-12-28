@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PenghuniFactory extends Factory
 {
+    // Mendefinisikan data palsu dasar untuk model penghuni.
     public function definition(): array
     {
         return [

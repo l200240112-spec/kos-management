@@ -8,6 +8,7 @@ use Illuminate\Database\Seeder;
 
 class KamarSeeder extends Seeder
 {
+    // Membuat data awal 10 kamar A dan 10 kamar B bila belum ada.
     /**
      * Daftar kamar tetap: 10 kamar A dan 10 kamar B.
      * A1 dan B1 ber-AC, sisanya Non-AC.

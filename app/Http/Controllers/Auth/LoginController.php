@@ -13,11 +13,13 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    // Menampilkan halaman form login admin.
     public function create(): View
     {
         return view('auth.login');
     }
 
+    // Memproses login dengan validasi, rate limit, dan regenerasi sesi.
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -53,6 +55,7 @@ class LoginController extends Controller
         return redirect()->intended(route('dashboard'));
     }
 
+    // Logout admin lalu menghapus dan meregenerasi sesi.
     public function destroy(Request $request): RedirectResponse
     {
         Auth::logout();

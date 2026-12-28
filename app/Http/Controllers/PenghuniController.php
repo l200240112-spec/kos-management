@@ -15,6 +15,7 @@ use Illuminate\View\View;
 
 class PenghuniController extends Controller
 {
+    // Menampilkan daftar penghuni dengan filter dropdown kamar terisi.
     public function index(Request $request): View
     {
         $kamarTerisi = Kamar::query()
@@ -34,6 +35,7 @@ class PenghuniController extends Controller
         return view('penghuni.index', compact('daftarPenghuni', 'kamarTerisi', 'kamarDipilih'));
     }
 
+    // Menampilkan form tambah penghuni dengan pilihan kamar tersedia.
     public function create(): View
     {
         $daftarKamar = Kamar::query()
@@ -44,6 +46,7 @@ class PenghuniController extends Controller
         return view('penghuni.create', compact('daftarKamar'));
     }
 
+    // Menyimpan penghuni baru dalam transaksi dan menandai kamarnya terisi.
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
@@ -70,6 +73,7 @@ class PenghuniController extends Controller
             ->with('status', "Penghuni {$data['nama']} berhasil ditambahkan.");
     }
 
+    // Menampilkan detail penghuni beserta riwayat pembayarannya.
     public function show(Penghuni $penghuni): View
     {
         $penghuni->load([
@@ -81,6 +85,7 @@ class PenghuniController extends Controller
         return view('penghuni.show', compact('penghuni'));
     }
 
+    // Menampilkan form ubah penghuni dengan pilihan kamar tersedia atau kamar saat ini.
     public function edit(Penghuni $penghuni): View
     {
         $daftarKamar = Kamar::query()
@@ -94,6 +99,7 @@ class PenghuniController extends Controller
         return view('penghuni.edit', compact('penghuni', 'daftarKamar'));
     }
 
+    // Memperbarui data penghuni dan memindahkan status kamar bila kamar berubah.
     public function update(Request $request, Penghuni $penghuni): RedirectResponse
     {
         $data = $this->validated($request, $penghuni);
@@ -122,6 +128,7 @@ class PenghuniController extends Controller
             ->with('status', "Data penghuni {$penghuni->nama} berhasil diperbarui.");
     }
 
+    // Menghapus penghuni, semua pembayarannya, file bukti, lalu mengosongkan kamar.
     public function destroy(Penghuni $penghuni): RedirectResponse
     {
         $nama = $penghuni->nama;
@@ -148,6 +155,7 @@ class PenghuniController extends Controller
             ->with('status', "Penghuni {$nama} berhasil dihapus. Kamar kembali tersedia.");
     }
 
+    // Memvalidasi input penghuni dan memastikan satu kamar hanya untuk satu penghuni.
     /**
      * @return array<string, mixed>
      */

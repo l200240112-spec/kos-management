@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat tabel kamar dengan kolom nomor, tipe, harga, dan status.
     /**
      * Run the migrations.
      */
@@ -21,6 +22,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus tabel kamar.
     /**
      * Reverse the migrations.
      */

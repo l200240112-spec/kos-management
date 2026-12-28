@@ -1,3 +1,4 @@
+// Menonaktifkan tombol submit saat form dikirim untuk mencegah klik ganda.
 document.addEventListener('submit', function (event) {
     if (event.defaultPrevented) {
         return;
@@ -16,6 +17,7 @@ document.addEventListener('submit', function (event) {
 
 let modalTrigger = null;
 
+// Membuka modal dan mengisi gambar, data, serta action form dari tombol pemicu.
 function openModal(id, trigger) {
     const modal = document.getElementById(id);
 
@@ -61,6 +63,7 @@ function openModal(id, trigger) {
     }
 }
 
+// Menutup modal, memulihkan scroll, dan mengembalikan fokus ke tombol pemicu.
 function closeModal(modal) {
     modal.classList.add('hidden');
     document.body.classList.remove('overflow-hidden');
@@ -71,6 +74,7 @@ function closeModal(modal) {
     }
 }
 
+// Menangani klik tombol pembuka dan penutup modal.
 document.addEventListener('click', function (event) {
     const opener = event.target.closest('[data-modal-open]');
 
@@ -92,6 +96,7 @@ document.addEventListener('click', function (event) {
     }
 });
 
+// Menangani Escape untuk menutup modal dan Tab untuk menjaga fokus di dalam modal.
 document.addEventListener('keydown', function (event) {
     const modal = document.querySelector('[data-modal]:not(.hidden)');
 
@@ -128,6 +133,7 @@ document.addEventListener('keydown', function (event) {
     }
 });
 
+// Menampilkan pratinjau gambar saat input file berubah.
 document.addEventListener('change', function (event) {
     const input = event.target;
 

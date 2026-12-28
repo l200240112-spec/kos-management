@@ -7,6 +7,7 @@ enum StatusKamar: string
     case Tersedia = 'tersedia';
     case Terisi = 'terisi';
 
+    // Menampilkan label status kamar dalam bahasa Indonesia.
     public function label(): string
     {
         return match ($this) {
@@ -15,6 +16,7 @@ enum StatusKamar: string
         };
     }
 
+    // Mengembalikan markup ikon SVG untuk status kamar.
     /**
      * Ikon garis sebagai isi elemen <svg viewBox="0 0 24 24">.
      */
@@ -26,6 +28,7 @@ enum StatusKamar: string
         };
     }
 
+    // Menentukan warna latar dan teks badge status kamar.
     /**
      * @return array{bg: string, text: string}
      */

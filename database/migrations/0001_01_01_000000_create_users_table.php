@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat tabel users, password_reset_tokens, dan sessions.
     /**
      * Run the migrations.
      */
@@ -37,6 +38,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus tabel users, password_reset_tokens, dan sessions.
     /**
      * Reverse the migrations.
      */

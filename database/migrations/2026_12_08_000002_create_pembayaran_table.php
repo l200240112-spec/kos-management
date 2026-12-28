@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat tabel pembayaran dengan relasi ke kamar dan penghuni.
     public function up(): void
     {
         Schema::create('pembayaran', function (Blueprint $table) {
@@ -22,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus tabel pembayaran.
     public function down(): void
     {
         Schema::dropIfExists('pembayaran');

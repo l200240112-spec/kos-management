@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat tabel cache dan cache_locks.
     /**
      * Run the migrations.
      */
@@ -24,6 +25,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus tabel cache dan cache_locks.
     /**
      * Reverse the migrations.
      */

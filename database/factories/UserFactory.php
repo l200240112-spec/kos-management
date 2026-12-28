@@ -17,6 +17,7 @@ class UserFactory extends Factory
      */
     protected static ?string $password;
 
+    // Mendefinisikan data palsu dasar untuk model pengguna.
     /**
      * Define the model's default state.
      *
@@ -33,6 +34,7 @@ class UserFactory extends Factory
         ];
     }
 
+    // Membuat state pengguna dengan email belum terverifikasi.
     /**
      * Indicate that the model's email address should be unverified.
      */

@@ -15,6 +15,7 @@ class Pembayaran extends Model
 
     protected $table = 'pembayaran';
 
+    // Mengatur konversi tipe status, nominal, dan waktu validasi pembayaran.
     /**
      * @return array<string, string>
      */
@@ -27,6 +28,7 @@ class Pembayaran extends Model
         ];
     }
 
+    // Menghubungkan pembayaran dengan kamar yang dibayar.
     public function kamar(): BelongsTo
     {
         return $this->belongsTo(Kamar::class);

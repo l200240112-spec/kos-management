@@ -18,6 +18,7 @@ class Penghuni extends Model
 
     protected $table = 'penghuni';
 
+    // Mengatur konversi tipe tanggal masuk penghuni.
     /**
      * @return array<string, string>
      */
@@ -28,21 +29,25 @@ class Penghuni extends Model
         ];
     }
 
+    // Menghubungkan penghuni dengan kamar yang ditempati.
     public function kamar(): BelongsTo
     {
         return $this->belongsTo(Kamar::class);
     }
 
+    // Mengambil seluruh riwayat pembayaran milik penghuni.
     public function pembayaran(): HasMany
     {
         return $this->hasMany(Pembayaran::class);
     }
 
+    // Mengambil satu pembayaran terbaru berdasarkan id terbesar.
     public function pembayaranTerakhir(): HasOne
     {
         return $this->hasOne(Pembayaran::class)->latestOfMany('id');
     }
 
+    // Menurunkan status pembayaran dari pembayaran terakhir atau belum lunas.
     protected function statusPembayaran(): Attribute
     {
         return Attribute::get(

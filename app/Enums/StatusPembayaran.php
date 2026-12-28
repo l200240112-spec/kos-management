@@ -8,6 +8,7 @@ enum StatusPembayaran: string
     case Lunas = 'lunas';
     case BelumLunas = 'belum_lunas';
 
+    // Menampilkan label status pembayaran dalam bahasa Indonesia.
     public function label(): string
     {
         return match ($this) {
@@ -17,6 +18,7 @@ enum StatusPembayaran: string
         };
     }
 
+    // Mengembalikan markup ikon SVG untuk status pembayaran.
     /**
      * Ikon garis sebagai isi elemen <svg viewBox="0 0 24 24">.
      */
@@ -29,6 +31,7 @@ enum StatusPembayaran: string
         };
     }
 
+    // Menentukan warna latar dan teks badge status pembayaran.
     /**
      * @return array{bg: string, text: string}
      */

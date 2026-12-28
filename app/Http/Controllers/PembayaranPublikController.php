@@ -13,6 +13,7 @@ use Illuminate\View\View;
 
 class PembayaranPublikController extends Controller
 {
+    // Menampilkan form publik untuk kamar terisi yang status pembayarannya belum lunas.
     public function create(): View
     {
         $daftarKamar = Kamar::query()
@@ -27,6 +28,7 @@ class PembayaranPublikController extends Controller
         return view('public.bayar', compact('daftarKamar'));
     }
 
+    // Memvalidasi kiriman bukti bayar publik lalu menyimpannya berstatus menunggu validasi.
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([

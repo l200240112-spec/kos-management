@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat tabel jobs, job_batches, dan failed_jobs.
     /**
      * Run the migrations.
      */
@@ -47,6 +48,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus tabel jobs, job_batches, dan failed_jobs.
     /**
      * Reverse the migrations.
      */

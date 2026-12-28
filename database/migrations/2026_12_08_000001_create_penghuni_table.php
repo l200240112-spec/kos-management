@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat tabel penghuni dengan relasi unik ke kamar.
     public function up(): void
     {
         Schema::create('penghuni', function (Blueprint $table) {
@@ -19,6 +20,7 @@ return new class extends Migration
         });
     }
 
+    // Menghapus tabel penghuni.
     public function down(): void
     {
         Schema::dropIfExists('penghuni');

@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    // Menyusun statistik, daftar penghuni, validasi pembayaran, dan kamar tersedia untuk dashboard.
     public function __invoke(Request $request): View
     {
         $kamarTerisi = Kamar::query()

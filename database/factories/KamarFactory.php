@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class KamarFactory extends Factory
 {
+    // Mendefinisikan data palsu dasar untuk model kamar.
     public function definition(): array
     {
         return [
@@ -21,6 +22,7 @@ class KamarFactory extends Factory
         ];
     }
 
+    // Membuat state kamar berstatus terisi.
     public function terisi(): static
     {
         return $this->state(fn () => ['status' => StatusKamar::Terisi]);

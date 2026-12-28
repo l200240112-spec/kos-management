@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PembayaranFactory extends Factory
 {
+    // Mendefinisikan data palsu dasar untuk model pembayaran.
     public function definition(): array
     {
         return [
@@ -26,6 +27,7 @@ class PembayaranFactory extends Factory
         ];
     }
 
+    // Membuat state pembayaran berstatus lunas dengan waktu validasi.
     public function lunas(): static
     {
         return $this->state(fn () => [

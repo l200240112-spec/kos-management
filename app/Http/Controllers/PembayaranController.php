@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PembayaranController extends Controller
 {
+    // Menampilkan daftar pembayaran dengan filter status dan baris penghuni tanpa pembayaran.
     public function index(Request $request): View
     {
         $status = $this->filterStatus((string) $request->query('status', 'semua'));
@@ -48,6 +49,7 @@ class PembayaranController extends Controller
         return view('pembayaran.index', compact('daftarPembayaran', 'daftarPenghuniBelumLunas', 'status', 'jumlah'));
     }
 
+    // Menampilkan detail pembayaran beserta filter status asal untuk tombol kembali.
     public function show(Request $request, Pembayaran $pembayaran): View
     {
         $pembayaran->load('kamar');
@@ -56,6 +58,7 @@ class PembayaranController extends Controller
         return view('pembayaran.show', compact('pembayaran', 'fromStatus'));
     }
 
+    // Menghapus pembayaran beserta file bukti bayarnya lalu kembali ke filter asal.
     public function destroy(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
         $fromStatus = $this->filterStatus((string) $request->input('from_status', 'semua'));
@@ -70,6 +73,7 @@ class PembayaranController extends Controller
             ->with('status', 'Pembayaran berhasil dihapus.');
     }
 
+    // Memvalidasi perubahan status pembayaran dan mengarahkan kembali ke asal aksi.
     public function status(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
         $data = $request->validate([
@@ -115,6 +119,7 @@ class PembayaranController extends Controller
             ->with('status', "Status pembayaran diperbarui menjadi {$statusBaru->label()}.");
     }
 
+    // Menyajikan file bukti bayar dari storage privat dengan header no-store.
     public function bukti(Pembayaran $pembayaran): BinaryFileResponse
     {
         $disk = Storage::disk('local');
@@ -131,6 +136,7 @@ class PembayaranController extends Controller
         return $response;
     }
 
+    // Menormalkan filter status pembayaran ke nilai yang diizinkan.
     private function filterStatus(string $status): string
     {
         $pilihanStatus = ['semua', ...array_map(fn (StatusPembayaran $case) => $case->value, StatusPembayaran::cases())];

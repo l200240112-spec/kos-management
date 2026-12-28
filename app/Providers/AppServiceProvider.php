@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    // Mendaftarkan layanan aplikasi yang dibutuhkan container.
     /**
      * Register any application services.
      */
@@ -14,6 +15,7 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 
+    // Menjalankan bootstrap layanan aplikasi saat start.
     /**
      * Bootstrap any application services.
      */
