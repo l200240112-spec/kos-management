@@ -8,6 +8,7 @@ use App\Models\Penghuni;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -16,21 +17,21 @@ class PenghuniController extends Controller
 {
     public function index(Request $request): View
     {
-        $pencarian = trim((string) $request->query('q', ''));
+        $kamarTerisi = Kamar::query()
+            ->where('status', StatusKamar::Terisi)
+            ->whereHas('penghuniAktif')
+            ->urutNoKamar()
+            ->get();
+
+        $kamarDipilih = $kamarTerisi->firstWhere('id', (int) $request->query('kamar_id', 0));
 
         $daftarPenghuni = Penghuni::query()
             ->with(['kamar', 'pembayaranTerakhir'])
-            ->when($pencarian !== '', function ($query) use ($pencarian) {
-                $query->where(function ($query) use ($pencarian) {
-                    $query->where('nama', 'like', "%{$pencarian}%")
-                        ->orWhere('no_hp', 'like', "%{$pencarian}%")
-                        ->orWhereHas('kamar', fn ($kamar) => $kamar->where('no_kamar', 'like', "%{$pencarian}%"));
-                });
-            })
+            ->when($kamarDipilih !== null, fn ($query) => $query->where('kamar_id', $kamarDipilih->id))
             ->orderBy('nama')
             ->get();
 
-        return view('penghuni.index', compact('daftarPenghuni', 'pencarian'));
+        return view('penghuni.index', compact('daftarPenghuni', 'kamarTerisi', 'kamarDipilih'));
     }
 
     public function create(): View
@@ -60,8 +61,12 @@ class PenghuniController extends Controller
             $kamar->update(['status' => StatusKamar::Terisi]);
         });
 
+        $tujuan = $request->input('from') === 'dashboard'
+            ? route('dashboard')
+            : route('penghuni.index');
+
         return redirect()
-            ->route('penghuni.index')
+            ->to($tujuan)
             ->with('status', "Penghuni {$data['nama']} berhasil ditambahkan.");
     }
 
@@ -120,16 +125,23 @@ class PenghuniController extends Controller
     public function destroy(Penghuni $penghuni): RedirectResponse
     {
         $nama = $penghuni->nama;
+        $berkasBukti = [];
 
-        DB::transaction(function () use ($penghuni) {
+        DB::transaction(function () use ($penghuni, &$berkasBukti) {
             $kamar = $penghuni->kamar;
 
+            $pembayaran = $penghuni->pembayaran()->get();
+            $berkasBukti = $pembayaran->pluck('bukti_bayar')->filter()->all();
+
+            $penghuni->pembayaran()->delete();
             $penghuni->delete();
 
             if ($kamar && ! $kamar->penghuniAktif()->exists()) {
                 $kamar->update(['status' => StatusKamar::Tersedia]);
             }
         });
+
+        Storage::disk('local')->delete($berkasBukti);
 
         return redirect()
             ->route('penghuni.index')
@@ -144,8 +156,8 @@ class PenghuniController extends Controller
         return $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'no_hp' => ['required', 'string', 'max:20'],
-            'alamat_asal' => ['nullable', 'string', 'max:255'],
-            'tanggal_masuk' => ['nullable', 'date'],
+            'alamat_asal' => ['required', 'string', 'max:255'],
+            'tanggal_masuk' => ['required', 'date'],
             'kamar_id' => [
                 'required',
                 'integer',
@@ -157,7 +169,9 @@ class PenghuniController extends Controller
             'nama.max' => 'Nama penghuni maksimal 100 karakter.',
             'no_hp.required' => 'Nomor HP wajib diisi.',
             'no_hp.max' => 'Nomor HP maksimal 20 karakter.',
+            'alamat_asal.required' => 'Alamat asal wajib diisi.',
             'alamat_asal.max' => 'Alamat asal maksimal 255 karakter.',
+            'tanggal_masuk.required' => 'Tanggal masuk wajib diisi.',
             'tanggal_masuk.date' => 'Tanggal masuk tidak valid.',
             'kamar_id.required' => 'Nomor kamar wajib dipilih.',
             'kamar_id.exists' => 'Nomor kamar tidak ditemukan.',

@@ -14,7 +14,13 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        $pencarian = trim((string) $request->query('q', ''));
+        $kamarTerisi = Kamar::query()
+            ->where('status', StatusKamar::Terisi)
+            ->whereHas('penghuniAktif')
+            ->urutNoKamar()
+            ->get();
+
+        $kamarDipilih = $kamarTerisi->firstWhere('id', (int) $request->query('kamar_id', 0));
 
         $menungguValidasi = Pembayaran::where('status', StatusPembayaran::MenungguValidasi)->count();
         $totalPenghuni = Penghuni::count();
@@ -22,12 +28,7 @@ class DashboardController extends Controller
 
         $daftarPenghuni = Penghuni::query()
             ->with(['kamar', 'pembayaranTerakhir'])
-            ->when($pencarian !== '', function ($query) use ($pencarian) {
-                $query->where(function ($query) use ($pencarian) {
-                    $query->where('nama', 'like', "%{$pencarian}%")
-                        ->orWhereHas('kamar', fn ($kamar) => $kamar->where('no_kamar', 'like', "%{$pencarian}%"));
-                });
-            })
+            ->when($kamarDipilih !== null, fn ($query) => $query->where('kamar_id', $kamarDipilih->id))
             ->orderBy('nama')
             ->get();
 
@@ -52,7 +53,8 @@ class DashboardController extends Controller
             ->values();
 
         return view('dashboard', compact(
-            'pencarian',
+            'kamarTerisi',
+            'kamarDipilih',
             'menungguValidasi',
             'totalPenghuni',
             'kamarTersedia',

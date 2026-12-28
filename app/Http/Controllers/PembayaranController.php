@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatusPembayaran;
-use App\Models\Kamar;
 use App\Models\Pembayaran;
+use App\Models\Penghuni;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,99 +16,57 @@ class PembayaranController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = $request->query('status', 'semua');
-        $pilihanStatus = ['semua', ...array_map(fn (StatusPembayaran $case) => $case->value, StatusPembayaran::cases())];
-
-        if (! in_array($status, $pilihanStatus, true)) {
-            $status = 'semua';
-        }
-
-        $pencarian = trim((string) $request->query('q', ''));
+        $status = $this->filterStatus((string) $request->query('status', 'semua'));
 
         $daftarPembayaran = Pembayaran::query()
             ->with('kamar')
             ->when($status !== 'semua', fn ($query) => $query->where('status', $status))
-            ->when($pencarian !== '', function ($query) use ($pencarian) {
-                $query->where(function ($query) use ($pencarian) {
-                    $query->where('nama_pengirim', 'like', "%{$pencarian}%")
-                        ->orWhereHas('kamar', fn ($kamar) => $kamar->where('no_kamar', 'like', "%{$pencarian}%"));
-                });
-            })
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [StatusPembayaran::MenungguValidasi->value])
             ->latest('created_at')
             ->get();
 
-        $jumlah = ['semua' => Pembayaran::count()];
+        $penghuniTanpaPembayaran = Penghuni::query()->doesntHave('pembayaran');
+        $totalTanpaPembayaran = (clone $penghuniTanpaPembayaran)->count();
+
+        $daftarPenghuniBelumLunas = collect();
+
+        if (in_array($status, ['semua', 'belum_lunas'], true)) {
+            $daftarPenghuniBelumLunas = (clone $penghuniTanpaPembayaran)
+                ->with('kamar')
+                ->orderBy('nama')
+                ->get();
+        }
+
+        $jumlah = ['semua' => Pembayaran::count() + $totalTanpaPembayaran];
 
         foreach (StatusPembayaran::cases() as $case) {
             $jumlah[$case->value] = Pembayaran::where('status', $case)->count();
         }
 
-        return view('pembayaran.index', compact('daftarPembayaran', 'status', 'jumlah', 'pencarian'));
+        $jumlah[StatusPembayaran::BelumLunas->value] += $totalTanpaPembayaran;
+
+        return view('pembayaran.index', compact('daftarPembayaran', 'daftarPenghuniBelumLunas', 'status', 'jumlah'));
     }
 
-    public function create(): View
+    public function show(Request $request, Pembayaran $pembayaran): View
     {
-        $daftarKamar = Kamar::query()->urutNoKamar()->get();
+        $pembayaran->load('kamar');
+        $fromStatus = $this->filterStatus((string) $request->query('from_status', 'semua'));
 
-        return view('pembayaran.create', compact('daftarKamar'));
+        return view('pembayaran.show', compact('pembayaran', 'fromStatus'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function destroy(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
-        $data = $this->validated($request);
+        $fromStatus = $this->filterStatus((string) $request->input('from_status', 'semua'));
 
-        $data['bukti_bayar'] = $request->file('bukti_bayar')->store('bukti-bayar', 'local');
-        $data['status'] = StatusPembayaran::MenungguValidasi;
-
-        Pembayaran::create($data);
-
-        return redirect()
-            ->route('pembayaran.index')
-            ->with('status', 'Pembayaran berhasil ditambahkan.');
-    }
-
-    public function show(Pembayaran $pembayaran): View
-    {
-        $pembayaran->load('kamar', 'penghuni');
-
-        return view('pembayaran.show', compact('pembayaran'));
-    }
-
-    public function edit(Pembayaran $pembayaran): View
-    {
-        $daftarKamar = Kamar::query()->urutNoKamar()->get();
-
-        return view('pembayaran.edit', compact('pembayaran', 'daftarKamar'));
-    }
-
-    public function update(Request $request, Pembayaran $pembayaran): RedirectResponse
-    {
-        $data = $this->validated($request, $pembayaran);
-        $buktiLama = $pembayaran->bukti_bayar;
-
-        if ($request->hasFile('bukti_bayar')) {
-            $data['bukti_bayar'] = $request->file('bukti_bayar')->store('bukti-bayar', 'local');
-        }
-
-        $pembayaran->update($data);
-
-        if (isset($data['bukti_bayar']) && $buktiLama !== $data['bukti_bayar']) {
-            Storage::disk('local')->delete($buktiLama);
-        }
-
-        return redirect()
-            ->route('pembayaran.show', $pembayaran)
-            ->with('status', 'Pembayaran berhasil diperbarui.');
-    }
-
-    public function destroy(Pembayaran $pembayaran): RedirectResponse
-    {
         Storage::disk('local')->delete($pembayaran->bukti_bayar);
         $pembayaran->delete();
 
+        $tujuan = route('pembayaran.index', $fromStatus === 'semua' ? [] : ['status' => $fromStatus]);
+
         return redirect()
-            ->route('pembayaran.index')
+            ->to($tujuan)
             ->with('status', 'Pembayaran berhasil dihapus.');
     }
 
@@ -126,12 +84,22 @@ class PembayaranController extends Controller
 
         $statusBaru = StatusPembayaran::from($data['status']);
 
+        $fromStatus = $this->filterStatus((string) $request->input('from_status', 'semua'));
+
         $pembayaran->update([
             'status' => $statusBaru,
             'divalidasi_pada' => now(),
         ]);
 
-        return back()->with('status', "Status pembayaran diperbarui menjadi {$statusBaru->label()}.");
+        $parameter = ['pembayaran' => $pembayaran];
+
+        if ($fromStatus !== 'semua') {
+            $parameter['from_status'] = $fromStatus;
+        }
+
+        return redirect()
+            ->route('pembayaran.show', $parameter)
+            ->with('status', "Status pembayaran diperbarui menjadi {$statusBaru->label()}.");
     }
 
     public function bukti(Pembayaran $pembayaran): BinaryFileResponse
@@ -150,36 +118,10 @@ class PembayaranController extends Controller
         return $response;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function validated(Request $request, ?Pembayaran $pembayaran = null): array
+    private function filterStatus(string $status): string
     {
-        return $request->validate([
-            'kamar_id' => ['required', 'integer', 'exists:kamar,id'],
-            'nama_pengirim' => ['required', 'string', 'max:100'],
-            'nominal' => ['required', 'numeric', 'min:0'],
-            'periode' => ['required', 'string', 'max:50'],
-            'bukti_bayar' => [
-                $pembayaran ? 'nullable' : 'required',
-                'image',
-                'mimes:jpg,jpeg,png',
-                'max:2048',
-            ],
-        ], [
-            'kamar_id.required' => 'Nomor kamar wajib dipilih.',
-            'kamar_id.exists' => 'Nomor kamar tidak ditemukan.',
-            'nama_pengirim.required' => 'Nama pengirim wajib diisi.',
-            'nama_pengirim.max' => 'Nama pengirim maksimal 100 karakter.',
-            'nominal.required' => 'Nominal wajib diisi.',
-            'nominal.numeric' => 'Nominal harus berupa angka.',
-            'nominal.min' => 'Nominal tidak boleh negatif.',
-            'periode.required' => 'Periode wajib diisi.',
-            'periode.max' => 'Periode maksimal 50 karakter.',
-            'bukti_bayar.required' => 'Foto bukti pembayaran wajib diunggah.',
-            'bukti_bayar.image' => 'Bukti pembayaran harus berupa gambar.',
-            'bukti_bayar.mimes' => 'Foto harus berformat JPG atau PNG.',
-            'bukti_bayar.max' => 'Ukuran foto maksimal 2 MB.',
-        ]);
+        $pilihanStatus = ['semua', ...array_map(fn (StatusPembayaran $case) => $case->value, StatusPembayaran::cases())];
+
+        return in_array($status, $pilihanStatus, true) ? $status : 'semua';
     }
 }

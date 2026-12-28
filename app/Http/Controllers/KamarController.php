@@ -6,6 +6,7 @@ use App\Enums\StatusKamar;
 use App\Models\Kamar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class KamarController extends Controller
@@ -37,20 +38,30 @@ class KamarController extends Controller
         return view('kamar.show', compact('kamar'));
     }
 
-    public function edit(Kamar $kamar): View
+    public function edit(Request $request, Kamar $kamar): View
     {
-        return view('kamar.edit', compact('kamar'));
+        $status = $this->filterStatus((string) $request->query('status', 'semua'));
+
+        return view('kamar.edit', compact('kamar', 'status'));
     }
 
     public function update(Request $request, Kamar $kamar): RedirectResponse
     {
         $data = $this->validated($request);
+        $status = $this->filterStatus((string) $request->input('status', 'semua'));
 
         $kamar->update($data);
 
+        $tujuan = route('kamar.index', $status === 'semua' ? [] : ['status' => $status]);
+
         return redirect()
-            ->route('kamar.index')
+            ->to($tujuan)
             ->with('status', "Kamar {$kamar->no_kamar} berhasil diperbarui.");
+    }
+
+    private function filterStatus(string $status): string
+    {
+        return in_array($status, ['semua', 'tersedia', 'terisi'], true) ? $status : 'semua';
     }
 
     /**
@@ -59,11 +70,11 @@ class KamarController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'tipe' => ['required', 'string', 'max:100'],
+            'tipe' => ['required', 'string', Rule::in(Kamar::TIPE_KAMAR)],
             'harga' => ['required', 'numeric', 'min:0'],
         ], [
             'tipe.required' => 'Tipe kamar wajib diisi.',
-            'tipe.max' => 'Tipe kamar maksimal 100 karakter.',
+            'tipe.in' => 'Tipe kamar harus AC atau Non-AC.',
             'harga.required' => 'Harga wajib diisi.',
             'harga.numeric' => 'Harga harus berupa angka.',
             'harga.min' => 'Harga tidak boleh negatif.',
