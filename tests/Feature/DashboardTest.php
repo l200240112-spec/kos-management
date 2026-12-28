@@ -119,7 +119,29 @@ class DashboardTest extends TestCase
             ->assertSee('Semua sudah lunas');
     }
 
-    public function test_validasi_dari_modal_memperbarui_dashboard(): void
+    public function test_modal_validasi_mengirim_status_lewat_form_terpisah_dan_membawa_asal_dashboard(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        $penghuni = Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+        Pembayaran::factory()->create([
+            'kamar_id' => $kamar->id,
+            'penghuni_id' => $penghuni->id,
+            'nama_pengirim' => 'Budi',
+            'status' => StatusPembayaran::MenungguValidasi,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('dashboard', ['kamar_id' => $kamar->id]))
+            ->assertOk()
+            ->assertSee('name="status" value="lunas"', false)
+            ->assertSee('name="status" value="belum_lunas"', false)
+            ->assertSee('name="from" value="dashboard"', false)
+            ->assertSee('name="dashboard_kamar_id" value="'.$kamar->id.'"', false)
+            ->assertDontSee('name="status" value=""', false);
+    }
+
+    public function test_validasi_lunas_dari_modal_memperbarui_dashboard_dan_pembayaran(): void
     {
         $admin = User::factory()->create();
         $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
@@ -132,8 +154,15 @@ class DashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch(route('pembayaran.status', $pembayaran), ['status' => 'lunas'])
-            ->assertRedirect();
+            ->patch(route('pembayaran.status', $pembayaran), [
+                'status' => 'lunas',
+                'from' => 'dashboard',
+                'dashboard_kamar_id' => (string) $kamar->id,
+            ])
+            ->assertRedirect(route('dashboard', ['kamar_id' => $kamar->id]))
+            ->assertSessionHas('status', 'Status pembayaran diperbarui menjadi Lunas.');
+
+        $this->assertSame(StatusPembayaran::Lunas, $pembayaran->fresh()->status);
 
         $dashboard = $this->actingAs($admin)->get(route('dashboard'));
 
@@ -143,5 +172,60 @@ class DashboardTest extends TestCase
         $this->assertSame(0, $dashboard->viewData('menungguValidasi'));
         $this->assertTrue($dashboard->viewData('validasiPembayaran')->isEmpty());
         $this->assertSame([], $dashboard->viewData('penghuniBelumLunas')->pluck('nama')->all());
+        $this->assertSame(
+            StatusPembayaran::Lunas,
+            $dashboard->viewData('daftarPenghuni')->firstWhere('nama', 'Budi')->statusPembayaran,
+        );
+
+        $pembayaranPage = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'lunas']));
+
+        $pembayaranPage->assertOk()->assertSee('Budi');
+        $this->assertSame(
+            [StatusPembayaran::Lunas],
+            $pembayaranPage->viewData('daftarPembayaran')->pluck('status')->all(),
+        );
+
+        $this->actingAs($admin)
+            ->get(route('pembayaran.index', ['status' => 'menunggu_validasi']))
+            ->assertOk()
+            ->assertDontSee('Budi');
+    }
+
+    public function test_validasi_belum_lunas_dari_modal_memperbarui_dashboard_dan_pembayaran(): void
+    {
+        $admin = User::factory()->create();
+        $kamar = Kamar::factory()->terisi()->create(['no_kamar' => 'A1']);
+        $penghuni = Penghuni::factory()->create(['kamar_id' => $kamar->id, 'nama' => 'Budi']);
+        $pembayaran = Pembayaran::factory()->create([
+            'kamar_id' => $kamar->id,
+            'penghuni_id' => $penghuni->id,
+            'nama_pengirim' => 'Budi',
+            'status' => StatusPembayaran::MenungguValidasi,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('pembayaran.status', $pembayaran), [
+                'status' => 'belum_lunas',
+                'from' => 'dashboard',
+            ])
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('status', 'Status pembayaran diperbarui menjadi Belum Lunas.');
+
+        $dashboard = $this->actingAs($admin)->get(route('dashboard'));
+
+        $dashboard->assertOk();
+        $this->assertSame(
+            StatusPembayaran::BelumLunas,
+            $dashboard->viewData('daftarPenghuni')->firstWhere('nama', 'Budi')->statusPembayaran,
+        );
+        $this->assertSame(['Budi'], $dashboard->viewData('penghuniBelumLunas')->pluck('nama')->all());
+
+        $pembayaranPage = $this->actingAs($admin)->get(route('pembayaran.index', ['status' => 'belum_lunas']));
+
+        $pembayaranPage->assertOk()->assertSee('Budi');
+        $this->assertSame(
+            [StatusPembayaran::BelumLunas],
+            $pembayaranPage->viewData('daftarPembayaran')->pluck('status')->all(),
+        );
     }
 }

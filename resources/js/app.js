@@ -26,15 +26,15 @@ function openModal(id, trigger) {
     modalTrigger = trigger;
 
     const image = modal.querySelector('[data-modal-image]');
-    const form = modal.querySelector('[data-modal-form]');
+    const forms = modal.querySelectorAll('[data-modal-form]');
 
     if (image) {
         image.src = trigger.dataset.bukti || '';
     }
 
-    if (form) {
+    forms.forEach(function (form) {
         form.action = trigger.dataset.action || '';
-    }
+    });
 
     const fields = {
         '[data-modal-nama]': trigger.dataset.nama,

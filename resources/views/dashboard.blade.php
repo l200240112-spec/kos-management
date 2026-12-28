@@ -234,16 +234,32 @@
                     </div>
                 </dl>
 
-                <form method="POST" action="" data-modal-form class="mt-5 grid gap-2 sm:grid-cols-2">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" name="status" value="lunas" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[#D5F5E3] px-4 text-sm font-semibold text-[#0A6B3D] transition-colors hover:bg-[#C3EBD5]">
-                        Lunas
-                    </button>
-                    <button type="submit" name="status" value="belum_lunas" class="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-[#FDE2E1] px-4 text-sm font-semibold text-[#B42318] transition-colors hover:bg-[#FBD3D1]">
-                        Belum Lunas
-                    </button>
-                </form>
+                <div class="mt-5 grid gap-2 sm:grid-cols-2">
+                    <form method="POST" action="" data-modal-form>
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="lunas">
+                        <input type="hidden" name="from" value="dashboard">
+                        @if ($kamarDipilih)
+                            <input type="hidden" name="dashboard_kamar_id" value="{{ $kamarDipilih->id }}">
+                        @endif
+                        <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] bg-[#D5F5E3] px-4 text-sm font-semibold text-[#0A6B3D] transition-colors hover:bg-[#C3EBD5]">
+                            Lunas
+                        </button>
+                    </form>
+                    <form method="POST" action="" data-modal-form>
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="belum_lunas">
+                        <input type="hidden" name="from" value="dashboard">
+                        @if ($kamarDipilih)
+                            <input type="hidden" name="dashboard_kamar_id" value="{{ $kamarDipilih->id }}">
+                        @endif
+                        <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] bg-[#FDE2E1] px-4 text-sm font-semibold text-[#B42318] transition-colors hover:bg-[#FBD3D1]">
+                            Belum Lunas
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

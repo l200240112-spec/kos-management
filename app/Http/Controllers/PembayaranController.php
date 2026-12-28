@@ -91,6 +91,19 @@ class PembayaranController extends Controller
             'divalidasi_pada' => now(),
         ]);
 
+        if ($request->input('from') === 'dashboard') {
+            $parameter = [];
+            $kamarId = $request->input('dashboard_kamar_id');
+
+            if (is_string($kamarId) && ctype_digit($kamarId)) {
+                $parameter['kamar_id'] = (int) $kamarId;
+            }
+
+            return redirect()
+                ->route('dashboard', $parameter)
+                ->with('status', "Status pembayaran diperbarui menjadi {$statusBaru->label()}.");
+        }
+
         $parameter = ['pembayaran' => $pembayaran];
 
         if ($fromStatus !== 'semua') {
